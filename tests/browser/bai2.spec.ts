@@ -21,7 +21,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`BAI2 upload, so
   await page.getByRole("option", { name: /BAI2/i }).click();
   await page.getByLabel("Version", { exact: true }).selectOption("huntington-bai2-public-2026-r1");
   await expect(selector("format-selection-help")).toContainText("Funds availability layouts");
-  await expect(page.getByRole("link", { name: "general family guide", exact: true })).toHaveAttribute("href", "https://developer.huntington.com/enterprisepayments/docs/bai2");
+  await expect(page.getByRole("link", { name: "format family guide", exact: true })).toHaveAttribute("href", "https://developer.huntington.com/enterprisepayments/docs/bai2");
   await selector("format-continue").click();
   await selector("file-input").setInputFiles(resolve(process.cwd(), "demo-files/bai2/balances-pass.bai2"));
   await page.getByRole("button", { name: "Validate file" }).click();

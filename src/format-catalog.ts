@@ -25,12 +25,12 @@ const entry = (
 // public-source candidate profile, without claiming complete 2026 Rules approval.
 // Only currently supported customer-facing profiles belong here. Retired and deferred profiles are not selectable.
 export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
-  entry("pain-001", "ISO 20022", "PAIN001.001.03", "Customer Credit Transfer Initiation", [
-    "PAIN.001", "pain.001.001.03", "Customer Credit Transfer Initiation", "ISO XML",
+  entry("pain-001", "ISO 20022", "pain.001.001.03", "Customer Credit Transfer Initiation", [
+    "PAIN.001", "PAIN001.001.03", "Customer Credit Transfer Initiation", "ISO XML",
   ], [
-    Object.freeze({ id: "pain.001.001.03", label: "PAIN001.001.03", extensions: XML_EXTENSIONS, validationProfileId: "pain-001-03" }),
+    Object.freeze({ id: "pain.001.001.03", label: "pain.001.001.03", extensions: XML_EXTENSIONS, validationProfileId: "pain-001-03" }),
   ]),
-  entry("nacha", "Nacha ACH", "NACHA", "ACH Payment Instructions", [
+  entry("nacha", "Nacha Operating Rules", "ACH", "ACH Payment Instructions", [
     "ACH", "CCD", "CCD+", "PPD", "PPD+", "CTX", "WEB", "TEL",
     "Nacha CCD", "Nacha PPD", "Nacha CTX", "Nacha WEB", "Nacha TEL",
     "ACH CCD", "ACH PPD", "ACH CTX", "ACH WEB", "ACH TEL",
@@ -38,7 +38,7 @@ export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
     "Internet-Initiated", "Telephone-Initiated",
   ], [Object.freeze({
     id: "origination-expanded-public-2026-r2",
-    label: "NACHA Origination",
+    label: "ACH Origination",
     extensions: ACH_EXTENSIONS,
     validationProfileId: "nacha-origination-expanded-public-2026-r2",
   })]),
@@ -65,5 +65,5 @@ export const findCatalogVersion = (
   findCatalogEntry(formatId)?.versions.find((item) => item.id === versionId);
 
 export function extensionList(extensions: readonly string[]): string {
-  return extensions.map((item) => item.slice(1).toUpperCase()).join(", ");
+  return extensions.join(", ");
 }

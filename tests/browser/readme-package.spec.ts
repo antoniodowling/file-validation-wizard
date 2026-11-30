@@ -28,7 +28,7 @@ test("self-contained ReadMe package mounts on demand and validates locally", asy
   await page.locator("#format-search").focus();
   await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(2);
   await page.locator("#format-search").fill("pain.001");
-  await page.getByRole("option", { name: /PAIN001\.001\.03/i }).click();
+  await page.getByRole("option", { name: /pain\.001\.001\.03/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#file-input").setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
@@ -223,11 +223,11 @@ test("closing during a pending file read prevents later worker creation", async 
 test("ReadMe inline NACHA preset validates the mixed retained R2 fixture", async ({ page }) => {
   await installPackage(page, '<main><h1>NACHA guide</h1><div data-payment-file-validator data-format="NACHA" data-version="origination-expanded-public-2026-r2" data-lock-selection="true"></div></main>');
   const root = page.locator("[data-payment-file-validator]");
-  await expect(root.getByRole("heading", { name: "Upload your NACHA / ACH file" })).toBeVisible();
+  await expect(root.getByRole("heading", { name: "Upload your ACH file" })).toBeVisible();
   await root.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await root.getByRole("button", { name: "Validate file" }).click();
   await expect(root.locator('[id$="results-title"]')).toHaveText("PASS");
-  await expect(root.locator('[id$="result-basis"]')).toContainText(/expanded public-source candidate/i);
+  await expect(root.locator('[id$="result-basis"]')).not.toContainText(/candidate|demo/i);
   await root.getByRole("button", { name: "Back to file" }).click();
   await root.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/routing-check-digit-fail.ach"));
   await root.getByRole("button", { name: "Validate file" }).click();
@@ -248,11 +248,11 @@ test("ReadMe retired NACHA presets cannot lock or advance selection", async ({ p
     const next = root.getByRole("button", { name: "Continue" });
     await expect(select).toBeEnabled();
     await expect(select).toHaveValue("");
-    await expect(select.locator("option")).toHaveText(["Select a version", "NACHA Origination"]);
+    await expect(select.locator("option")).toHaveText(["Select a version", "ACH Origination"]);
     await expect(next).toBeDisabled();
     await select.selectOption("origination-expanded-public-2026-r2");
     await next.click();
-    await expect(root.getByRole("heading", { name: "Upload your NACHA / ACH file" })).toBeVisible();
+    await expect(root.getByRole("heading", { name: "Upload your ACH file" })).toBeVisible();
   }
 });
 
@@ -301,6 +301,7 @@ test("ReadMe expanded NACHA inline and modal presets use the new candidate indep
   await root.getByRole("button", { name: "Validate file" }).click();
   await expect(root.locator('[id$="results-title"]')).toHaveText("PASS");
   await expect(root.locator('[id$="coverage-snapshot"]')).toContainText("nacha-origination-public-2026-r2.2");
+  await expect(root.locator('[id$="coverage-snapshot"]')).not.toContainText(/candidate|demo/i);
   await page.locator("#expanded-launch").click();
   const dialog = page.getByRole("dialog", { name: "Payment File Validation Wizard" });
   await expect(dialog).toBeVisible();
@@ -344,5 +345,5 @@ for (const [format, version] of [
   await page.getByRole("option", { name: /Customer Credit Transfer Initiation/ }).click();
   await page.getByLabel("Version", { exact: true }).selectOption("pain.001.001.03");
   await next.click();
-  await expect(page.getByRole("heading", { name: "Upload your PAIN001.001.03 file" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload your pain.001.001.03 file" })).toBeVisible();
 });

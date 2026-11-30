@@ -23,7 +23,7 @@ async function chooseFormat(page: Page, query: string, optionName: RegExp, versi
 }
 
 async function openXmlUpload(page: Page, code: "pain.001", version: string): Promise<void> {
-  await chooseFormat(page, code, /PAIN001\.001\.03/, version);
+  await chooseFormat(page, code, /pain\.001\.001\.03/, version);
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -78,20 +78,20 @@ test("supports keyboard search and dependent version selection", async ({ page }
   await search.fill("customer credit transfer");
   await search.press("ArrowDown");
   await search.press("Enter");
-  await expect(search).toHaveValue(/PAIN001\.001\.03/);
+  await expect(search).toHaveValue(/pain\.001\.001\.03/);
   await expect(page.locator("#version-select")).toBeEnabled();
   await expect(page.locator("#version-select option")).toHaveCount(2);
   await expect(page.getByText("Choose a version to see accepted extensions.")).toHaveCount(0);
   await expect(page.getByText("Search ISO 20022, SWIFT MT, ASC X12, and Nacha ACH formats.")).toHaveCount(0);
 
   await page.locator("#version-select").selectOption("pain.001.001.03");
-  await expect(page.locator("#format-selection-help")).toHaveText("See the general family guide and the sample file.");
+  await expect(page.locator("#format-selection-help")).toHaveText("See the format family guide and the sample file.");
   await expect(page.locator("#format-selection-help")).not.toContainText("Accepted extensions");
-  await expect(page.getByRole("link", { name: "general family guide", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "format family guide", exact: true })).toHaveAttribute(
     "href",
     "https://developer.huntington.com/enterprisepayments/docs/iso-pain001",
   );
-  await expect(page.getByRole("link", { name: "general family guide", exact: true })).toHaveAttribute("target", "_blank");
+  await expect(page.getByRole("link", { name: "format family guide", exact: true })).toHaveAttribute("target", "_blank");
   await expect(page.getByRole("link", { name: "sample file" })).toHaveAttribute(
     "href",
     "https://developer.huntington.com/enterprisepayments/docs/iso-pain001#sample-file",
@@ -129,7 +129,7 @@ test("supports keyboard search and dependent version selection", async ({ page }
   await expect(page.locator(".notice-icon")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(page.locator(".notice-icon")).toHaveCSS("color", "rgb(109, 89, 10)");
   await expect(page.locator(".notice-icon svg.bi-exclamation-triangle")).toHaveCount(1);
-  await expect(page.locator("#upload-title")).toHaveText("Upload your PAIN001.001.03 file");
+  await expect(page.locator("#upload-title")).toHaveText("Upload your pain.001.001.03 file");
   await expect(page.locator("#accepted-extensions + .helper")).toHaveText("Maximum size: 25MB");
   await expect(page.getByRole("button", { name: /Change format/ })).toContainText("←");
   await expect(page.getByRole("button", { name: /Validate file/ })).toContainText("→");
@@ -137,7 +137,7 @@ test("supports keyboard search and dependent version selection", async ({ page }
 
 test("format controls fit and stack in the narrow explorer pane", async ({ page }) => {
   await page.goto("/");
-  await chooseFormat(page, "pain.001", /PAIN001\.001\.03/i, "pain.001.001.03");
+  await chooseFormat(page, "pain.001", /pain\.001\.001\.03/i, "pain.001.001.03");
   const geometry = await page.evaluate(() => ["#format-search", "#version-select", "#format-continue"].map(selector => {
     const element = document.querySelector(selector)!; const box = element.getBoundingClientRect();
     return { width: box.width, left: box.left, right: box.right, top: box.top };
@@ -154,7 +154,7 @@ test("opens the retained NACHA R2 profile and removes unsupported catalog format
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
   await expect(page.getByText("Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.locator("#upload-title")).toHaveText("Upload your NACHA / ACH file");
+  await expect(page.locator("#upload-title")).toHaveText("Upload your ACH file");
   await expect(page.locator("#file-input")).toHaveAttribute("accept", ".ach,.txt");
 });
 
@@ -168,7 +168,7 @@ test("validates mixed NACHA files, warnings and errors with exact source navigat
   };
   await upload("mixed-entry-types-pass.ach");
   await expect(page.locator("#results-title")).toHaveText("PASS");
-  await expect(page.locator("#result-basis")).toContainText("Expanded public-source candidate");
+  await expect(page.locator("#result-basis")).not.toContainText(/candidate|demo/i);
   const download = page.waitForEvent("download");
   await page.locator("#export-csv").click();
   expect((await download).suggestedFilename()).toContain("nacha-origination-expanded-public-2026-r2");
@@ -190,7 +190,7 @@ test("offers only active formats and rejects retired and hidden searches", async
   const search = page.locator("#format-search");
   await search.focus();
   const options = page.locator('#format-listbox [role="option"]');
-  await expect(options.locator("span:nth-child(2)")).toHaveText(["PAIN001.001.03", "NACHA"]);
+  await expect(options.locator("span:nth-child(2)")).toHaveText(["pain.001.001.03", "ACH"]);
   for (const retired of ["PAIN.008", "EDI 820", "BAI2", "CSV Wire", "ACH Control Totals", "ACH Returns", "File Received ACK"]) {
     await search.fill(retired);
     await expect(options, retired).toHaveCount(0);
@@ -211,14 +211,14 @@ test("enforces extensions dynamically and preserves a valid file after an invali
   await page.goto("/");
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Accepted file types: ACH, TXT")).toBeVisible();
+  await expect(page.getByText("Accepted file types: .ach, .txt")).toBeVisible();
 
   await page.locator("#file-input").setInputFiles({
     name: "wrong.xml",
     mimeType: "application/xml",
     buffer: Buffer.from("<Document/>")
   });
-  await expect(page.getByRole("alert")).toContainText("Choose ACH, TXT");
+  await expect(page.getByRole("alert")).toContainText("Choose .ach, .txt");
   await expect(page.locator("#selected-file")).toBeHidden();
 
   await page.locator("#file-input").setInputFiles({
@@ -227,7 +227,7 @@ test("enforces extensions dynamically and preserves a valid file after an invali
     buffer: Buffer.from("demo")
   });
   await expect(page.locator("#file-name")).toHaveText("payment.ach");
-  await expect(page.locator("#file-extension")).toHaveText(".ACH");
+  await expect(page.locator("#file-extension")).toHaveText(".ach");
 
   await page.locator("#file-input").setInputFiles({
     name: "replacement.pdf",
@@ -453,7 +453,7 @@ test("shows V3 PASS and FAIL while preserving historical PAIN.001 source files",
   await page.goto("/");
   await openXmlUpload(page, "pain.001", "pain.001.001.03");
   await page.locator("#file-input").setInputFiles(v3XmlFixture("pain.001.001.09-pass.xml"));
-  await expect(page.locator("#file-extension")).toHaveText(".XML");
+  await expect(page.locator("#file-extension")).toHaveText(".xml");
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("PASS");
   await expect(page.locator("#error-count")).toHaveText("0");
@@ -503,7 +503,7 @@ test("changing the format clears downstream file and result state", async ({ pag
   await page.getByRole("button", { name: /Change format/ }).click();
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
   await expect(page.locator("#selected-file")).toBeHidden();
-  await expect(page.locator("#upload-title")).toHaveText("Upload your NACHA / ACH file");
+  await expect(page.locator("#upload-title")).toHaveText("Upload your ACH file");
   await expect(page.locator("#validate-file")).toBeDisabled();
 });
 
@@ -569,12 +569,12 @@ test("NACHA R2 candidate runs locally, exports its coverage, navigates a failure
   page.on("request", request => { if (request.postData()?.includes("SYNTHETIC")) sourcePosts.push(request.url()); });
   await page.goto("/");
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
-  await expect(page.locator("#format-selection-help")).toContainText("monetary entries, prenotes, zero-dollar remittances, reversals");
+  await expect(page.locator("#format-selection-help")).toHaveText("See the format family guide. Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#file-input").setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("PASS");
-  await expect(page.locator("#result-basis")).toContainText("Expanded public-source candidate");
+  await expect(page.locator("#result-basis")).not.toContainText(/candidate|demo/i);
   const csvDownload = page.waitForEvent("download"); await page.locator("#export-csv").click();
   const csv = await csvDownload; expect(csv.suggestedFilename()).toContain("origination-expanded-public-2026-r2");
   const jsonDownload = page.waitForEvent("download"); await page.locator("#export-json").click();
@@ -630,6 +630,6 @@ test("retired and hidden worker-only profiles cannot be chosen from the browser"
     await expect(page.locator('#format-listbox [role="option"]'), query).toHaveCount(0);
   }
   await search.fill("pain.001");
-  await page.getByRole("option", { name: /PAIN001\.001\.03/i }).click();
-  await expect(page.locator("#version-select option")).toHaveText(["Select a version", "PAIN001.001.03"]);
+  await page.getByRole("option", { name: /pain\.001\.001\.03/i }).click();
+  await expect(page.locator("#version-select option")).toHaveText(["Select a version", "pain.001.001.03"]);
 });

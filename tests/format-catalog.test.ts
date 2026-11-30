@@ -11,7 +11,7 @@ import { FORMAT_PACKS } from "../src/format-packs";
 describe("focused customer format catalog", () => {
   it("lists only executable retained families; excludes retired and hidden candidates", () => {
     expect(FORMAT_CATALOG.map(item => item.id)).toEqual(["pain-001", "nacha"]);
-    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["PAIN001.001.03", "NACHA"]);
+    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["pain.001.001.03", "ACH"]);
     expect(FORMAT_CATALOG.filter(item => item.status === "DEMO_SUPPORTED")).toHaveLength(1);
     expect(FORMAT_CATALOG.filter(item => item.status === "CANDIDATE_SUPPORTED")).toHaveLength(1);
     for (const hiddenOrRetired of ["huntington-control-totals", "pain-008", "x12-820", "nacha-returns", "huntington-ack", "bai2", "csv-wire"]) {
@@ -22,7 +22,7 @@ describe("focused customer format catalog", () => {
   it("exposes only R2 in NACHA, without claiming annual specification compliance", () => {
     expect(findCatalogEntry("nacha")?.versions).toEqual([{
       id: "origination-expanded-public-2026-r2",
-      label: "NACHA Origination",
+      label: "ACH Origination",
       validationProfileId: "nacha-origination-expanded-public-2026-r2",
       extensions: [".ach", ".txt"],
     }]);
@@ -52,9 +52,9 @@ describe("focused customer format catalog", () => {
   });
 
   it("searches exact supported codes, names, and aliases case-insensitively", () => {
-    expect(searchFormatCatalog("credit transfer").map(item => item.code)).toContain("PAIN001.001.03");
+    expect(searchFormatCatalog("credit transfer").map(item => item.code)).toContain("pain.001.001.03");
     expect(searchFormatCatalog("SWIFT MT")).toEqual([]);
-    expect(searchFormatCatalog("nacha ccd").map(item => item.code)).toEqual(["NACHA"]);
+    expect(searchFormatCatalog("nacha ccd").map(item => item.code)).toEqual(["ACH"]);
     expect(searchFormatCatalog("x12 823")).toEqual([]);
     expect(searchFormatCatalog("EDI 820")).toEqual([]);
     expect(searchFormatCatalog("CSV Wire")).toEqual([]);
@@ -64,7 +64,7 @@ describe("focused customer format catalog", () => {
     expect(findCatalogEntry("pain-001")?.standard).toBe("ISO 20022");
     const r2 = findCatalogVersion("nacha", "origination-expanded-public-2026-r2");
     expect(r2?.validationProfileId).toBe("nacha-origination-expanded-public-2026-r2");
-    expect(extensionList(r2?.extensions ?? [])).toBe("ACH, TXT");
+    expect(extensionList(r2?.extensions ?? [])).toBe(".ach, .txt");
     expect(findCatalogVersion("nacha", "origination-expanded-public-2026-r1")).toBeUndefined();
     expect(findCatalogVersion("pain-001", "pain.001.001.09")).toBeUndefined();
   });

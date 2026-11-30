@@ -11,7 +11,7 @@ import {
   FORMAT_CATALOG,
   searchFormatCatalog,
 } from "./format-catalog";
-import { fileSelectionError } from "./file-policy";
+import { extensionOf, fileSelectionError } from "./file-policy";
 import { findEnabledFormatPack } from "./format-packs";
 import { overallStatusLabel } from "./outcome";
 import { pageWindow } from "./pagination";
@@ -312,7 +312,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
 
   let activeStep: 1 | 2 | 3 = 1;
   const requestedFormat = options.format?.toLowerCase();
-  const presetId = requestedFormat === "pain.001" ? "pain-001" : requestedFormat;
+  const presetId = ["pain.001", "pain001.001.03"].includes(requestedFormat ?? "") ? "pain-001" : requestedFormat;
   const presetFormat = FORMAT_CATALOG.find((item) => item.id === presetId || item.code.toLowerCase() === presetId);
   const presetVersion = presetFormat?.versions.find((item) => item.id === options.version?.toLowerCase());
   const selectionLocked = Boolean(options.lockSelection && presetVersion?.validationProfileId);
@@ -368,8 +368,6 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
   app.addEventListener("keydown", dismissLineTooltip);
   app.addEventListener("scroll", hideLineTooltip, true);
 
-
-
   let visibleFormats: readonly FormatCatalogEntry[] = FORMAT_CATALOG;
   let activeOptionIndex = -1;
   let explorerController: FileExplorerController | null = null;
@@ -384,10 +382,6 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
     return `${(bytes / 1_000_000).toFixed(2)} MB`;
   }
 
-  function fileExtensionBadge(fileName: string): string {
-    const extensionIndex = fileName.lastIndexOf(".");
-    return extensionIndex >= 0 ? fileName.slice(extensionIndex).toUpperCase() : "FILE";
-  }
 
   function setUploadError(message: string | null): void {
     uploadError.hidden = !message;
@@ -580,7 +574,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", String(item.id === selectedFormatId));
       if (index === activeOptionIndex) option.classList.add("active");
-      for (const value of [item.standard, item.code, `${item.name} · ${item.status === "CANDIDATE_SUPPORTED" ? "Candidate validator" : item.status === "DEMO_SUPPORTED" ? "Demo validator" : "Reference only"}`]) {
+      for (const value of [item.standard, item.code, item.name]) {
         const cell = document.createElement("span");
         cell.textContent = value;
         option.append(cell);
@@ -636,9 +630,9 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
     if (!format) {
       helper.hidden = true;
     } else if (!version) {
-      helper.textContent = format.status === "CANDIDATE_SUPPORTED" ? "Choose a version to see what the candidate validator checks." : format.status === "DEMO_SUPPORTED" ? "Choose a version to see what the demo validator checks." : "Reference browsing only — no executable validator is available.";
+      helper.textContent = "Choose a version to continue.";
     } else if (!version.validationProfileId) {
-      helper.textContent = `Accepted extensions: ${extensionList(version.extensions)} · Reference only — validation is unavailable in this demo.`;
+      helper.textContent = `Accepted extensions: ${extensionList(version.extensions)} · Reference only — validation is unavailable.`;
     } else {
       const guideUrl = findEnabledFormatPack(version.validationProfileId)?.guideUrl;
       if (guideUrl) {
@@ -646,7 +640,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
         guideLink.href = guideUrl;
         guideLink.target = "_blank";
         guideLink.rel = "noopener noreferrer";
-        guideLink.textContent = "general family guide";
+        guideLink.textContent = "format family guide";
         const sampleLink = document.createElement("a");
         sampleLink.href = `${guideUrl}#sample-file`;
         sampleLink.target = "_blank";
@@ -654,15 +648,9 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
         sampleLink.textContent = "sample file";
         if (format.id === "nacha") {
           helper.append("See the ", guideLink, ". Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
-          helper.append(" Checks cover monetary entries, prenotes, zero-dollar remittances, reversals, and CTX X12 syntax. UN/EDIFACT, opt-in XML, and WEB/TEL loan combinations are unsupported.");
-          helper.append(" Checks also cover declared healthcare CCD TRN information and standardized descriptions. The validator cannot verify the actual payment purpose.");
-        } else if (format.id.startsWith("huntington") || format.id === "nacha-returns") helper.append("See the ", guideLink, ". ");
-        else helper.append("See the ", guideLink, " and the ", sampleLink, ".");
-        if (format.id === "nacha-returns") helper.append("Standalone network Returns and NOCs candidate. Unqualified specialized variants receive no verdict; original matching is excluded.");
-        if (format.id === "huntington-control-totals") helper.append("Standalone 58-column candidate: one record, field syntax and date checks. Companion-file matching is excluded.");
-        if (format.id === "huntington-ack") helper.append("Single pipe-delimited ACK 1.0 candidate. Format validity is separate from the reported file or batch disposition.");
-        if (format.id === "csv-wire") helper.append("CSV Wire candidate: quoted 54-field domestic and 58-field international USD rows. International beneficiaries are limited to US/CA OTHER accounts; non-USD timing, IBAN and intermediary SWIFT layouts receive no verdict. See coverage for limits.");
-        if (format.id === "bai2") helper.append("BAI2 candidate: line-based USD balance reporting, continuations and trailer controls. Funds availability layouts, CSV conversion and other unqualified scenarios receive no verdict; see coverage for limits.");
+        } else {
+          helper.append("See the ", guideLink, " and the ", sampleLink, ".");
+        }
       } else {
         helper.textContent = "File Format Guide unavailable.";
       }
@@ -674,14 +662,14 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
     const version = selectedVersion();
     const extensions = version?.extensions ?? [];
     requiredElement<HTMLElement>("#upload-title").textContent = version
-      ? selectedFormat()?.id === "nacha" ? "Upload your NACHA / ACH file" : `Upload your ${version.label} file`
+      ? selectedFormat()?.id === "nacha" ? "Upload your ACH file" : `Upload your ${version.label} file`
       : "Upload your payment file";
     fileInput.accept = extensions.join(",");
     requiredElement<HTMLElement>("#accepted-extensions").textContent = extensions.length
       ? `Accepted file types: ${extensionList(extensions)}`
       : "Choose a supported format and version first.";
     if (selectedFile) {
-      requiredElement<HTMLElement>("#file-extension").textContent = fileExtensionBadge(selectedFile.name);
+      requiredElement<HTMLElement>("#file-extension").textContent = extensionOf(selectedFile.name) || "FILE";
       requiredElement<HTMLElement>("#file-name").textContent = selectedFile.name;
       requiredElement<HTMLElement>("#file-size").textContent = humanFileSize(selectedFile.size);
       selectedFilePanel.hidden = false;
@@ -1020,18 +1008,26 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
         : "Errors were found. Correct them and validate the file again.";
     requiredElement<HTMLElement>("#result-basis").textContent = executionStatus === "COMPLETED"
       ? `${completedSummary} Passing these checks does not guarantee payment acceptance or processing.`
-      : `${executionStatus === "UNSUPPORTED" ? "This file is not supported." : "Validation could not be completed."} ${runController.acceptedRun.executionReason ?? ""}`.trim();
-    const parserKind = findEnabledFormatPack(runController.acceptedRun.formatId)?.parserKind;
-    if (parserKind === "NACHA_FIXED") requiredElement<HTMLElement>("#result-basis").textContent += " Expanded public-source candidate; original matching, real purpose, deadlines and complete remittance business guides are unverified. See coverage for source gates.";
+      : `${executionStatus === "UNSUPPORTED" ? "This file is not supported." : "Validation could not be completed."} ${runController.acceptedRun.executionReason?.replace("are not source-qualified in this candidate", "are unsupported") ?? ""}`.trim();
     const reported = runController.acceptedRun.reportedDisposition;
     const dispositionNode = requiredElement<HTMLElement>("#reported-disposition");
     dispositionNode.hidden = !reported;
     const shortText = (value: string, limit = 160): string => value.length > limit ? value.slice(0, limit) + "…" : value;
     const batchSummary = reported?.batches.slice(0, 8).map(batch => `${shortText(batch.batchNumber, 32)}: ${batch.status} (${shortText(batch.qualifier, 80)})`).join("; ") ?? "";
     dispositionNode.textContent = reported ? `Reported file disposition: ${reported.file.status} (${shortText(reported.file.qualifier)}).${batchSummary ? " Batch dispositions: " + batchSummary + "." : ""}${reported.batches.length > 8 ? ` ${reported.batches.length - 8} more batches.` : ""} These are bank-reported statuses, independent of format validity. Full reported values are available in exports.` : "";
-    if (["HUNTINGTON_ACK", "ACH_CONTROL_FIXED", "NACHA_RETURN_FIXED", "BAI2", "CSV_WIRE"].includes(parserKind ?? "")) requiredElement<HTMLElement>("#result-basis").textContent += " Candidate checks only; see the coverage details for scenario limits and exclusions.";
+    const { provenance, checks = [] } = runController.acceptedRun;
+    const evaluations = new Map(checks.map(check => [check.ruleId, check]));
     const coverage = requiredElement<HTMLElement>("#coverage-snapshot");
-    coverage.textContent = JSON.stringify({ provenance: runController.acceptedRun.provenance, checks: runController.acceptedRun.checks }, null, 2);
+    coverage.textContent = provenance ? [
+      `Ruleset: ${provenance.rulesetRevision}`,
+      ...provenance.coverage.map(rule => {
+        const check = evaluations.get(rule.id);
+        return `${check?.state ?? "not-evaluated"} · ${rule.severity} · ${rule.description}${check?.reason ? " — " + check.reason : ""}`;
+      }),
+      "",
+      "Scope and limitations",
+      ...provenance.exclusions.map(text => text.replace(/^DEMO checks only\. /, "").replace(/^CANDIDATE public-source implementation only; no /, "No ")),
+    ].join("\n") : "";
     const passCount = runController.acceptedRun.results.filter((result) => result.outcome === "PASS").length;
     requiredElement<HTMLElement>("#error-count").textContent = String(runController.acceptedRun.errorCount);
     requiredElement<HTMLElement>("#warning-count").textContent = String(runController.acceptedRun.warningCount);
