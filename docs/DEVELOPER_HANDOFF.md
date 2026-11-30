@@ -1,14 +1,10 @@
 # File Format Validation Wizard: developer handoff
 
-## Transfer the two-profile catalog
+## Install R2 and format retirement together
 
-Use the transfer commit in [PR #66](https://github.com/antoniodowling/file-validation-wizard/pull/66). This change assumes the [R2 consolidation](NACHA_R2_HANDOFF.md) is installed.
+Download the [combined developer kit](handoff/nacha-r2-and-format-retirement.zip) and follow its README. It contains a single patch and the eight final runtime files from implementation commit `5b5f28d8701590131111b7db54075cc18a4017af`. Apply it from the pre-#90 baseline `181dd49a67b564f6b8a3468f519370b65ab5892b` or merge the relevant hunks into customized files. The patch removes the two superseded coverage modules and preserves the developer’s UI. Rebuild the ReadMe embed in the receiving repository.
 
-1. Compare your copies of `src/format-catalog.ts` and `src/format-packs.ts` with baseline `e6b11f0d1e6e8f54c7e2baf15991ee7d2af5b99f`. Copy both files from the transfer commit if they match the baseline. For locally customized copies, apply the catalog and active-registry hunks to preserve customizations.
-2. Build your application. For ReadMe use `npm run build:readme` in your customized repository and use its generated JavaScript. These are the only two runtime source edits when the UI and worker use the shared catalog and registry.
-3. Verify the picker offers PAIN.001.001.03 and NACHA Origination R2. Open a locked Huntington Control Total preset and confirm you can choose a supported format. Its worker ID `huntington-control-total-public-2026-r1` must return `PROFILE_UNAVAILABLE`.
-
-ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests. [Active coverage](coverage/active-profiles.json) lists the two supported profiles.
+The final picker and worker support PAIN.001.001.03 and NACHA Origination R2. ACH Returns, Huntington Control Total and CSV Wire are deferred. [Active coverage](coverage/active-profiles.json) lists the two supported profiles.
 
 ## What to use
 
