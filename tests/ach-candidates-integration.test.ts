@@ -51,12 +51,7 @@ describe("integrated ACH candidate revisions", () => {
     expect(archivedRun.reportedDisposition).toBeUndefined();
     const response = validateWorkerRequest({ type: "validate", packId: pack.id, fileName: name,
       bytes: new TextEncoder().encode(bomSource).buffer, includeExplorer: true });
-    if (pack === CONTROL_TOTAL_PACK) {
-      expect(response.type).toBe("complete");
-      if (response.type === "complete") expect(response.source).toBe(bomSource);
-    } else {
-      expect(response).toEqual({ type: "error", code: "PROFILE_UNAVAILABLE" });
-    }
+    expect(response).toEqual({ type: "error", code: "PROFILE_UNAVAILABLE" });
   });
 
   it("keeps authoritative schema-4 finding spans for explorer navigation", () => {

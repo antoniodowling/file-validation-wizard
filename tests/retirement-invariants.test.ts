@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import published from "../docs/coverage/report-schema-4.0.0.json";
-import active from "../docs/coverage/active-profiles-2026-11-16.json";
+import active from "../docs/coverage/active-profiles.json";
 import {
   ALL_FORMAT_PACKS, FORMAT_PACKS, RETIRED_FORMAT_PACKS,
   HIDDEN_FORMAT_PACKS, CSV_WIRE_PACK, ORIGINATION_R2_PACK,
-  CONTROL_TOTAL_PACK, findEnabledFormatPack,
+  RETURNS_PACK, CONTROL_TOTAL_PACK, findEnabledFormatPack,
 } from "../src/format-packs";
 import { FORMAT_CATALOG } from "../src/format-catalog";
 import { provenanceFor } from "../src/coverage";
@@ -14,16 +14,16 @@ import { syntheticSample } from "../src/samples";
 import { validateWorkerRequest } from "../src/worker-request";
 
 describe("retirement invariants (#65)", () => {
-  const ids = ["pain-001-03", "nacha-origination-expanded-public-2026-r2", "huntington-control-total-public-2026-r1"];
-  it("has a single closed active allowlist, with exactly 13 retired and one hidden", () => {
+  const ids = ["pain-001-03", "nacha-origination-expanded-public-2026-r2"];
+  it("has a single closed active allowlist, with exactly 10 retired and three deferred", () => {
     expect(FORMAT_PACKS.map(pack => pack.id)).toEqual(ids);
     expect(active.map(p => p.profileId)).toEqual(ids);
-    expect(published).toHaveLength(17);
+    expect(published).toHaveLength(15);
     expect(ALL_FORMAT_PACKS.map(p => p.id)).toEqual(published.map(p => p.profileId));
-    expect(RETIRED_FORMAT_PACKS).toHaveLength(13);
-    expect(HIDDEN_FORMAT_PACKS).toEqual([CSV_WIRE_PACK]);
+    expect(RETIRED_FORMAT_PACKS).toHaveLength(10);
+    expect(HIDDEN_FORMAT_PACKS).toEqual([RETURNS_PACK, CONTROL_TOTAL_PACK, CSV_WIRE_PACK]);
     expect(FORMAT_CATALOG.flatMap(entry => entry.versions.map(v => v.validationProfileId))).toEqual(ids);
-    for (const pack of [...RETIRED_FORMAT_PACKS, CSV_WIRE_PACK]) {
+    for (const pack of [...RETIRED_FORMAT_PACKS, ...HIDDEN_FORMAT_PACKS]) {
       expect(findEnabledFormatPack(pack.id), pack.id).toBeUndefined();
       const outcome = validateWorkerRequest({ type: "validate", fileName: "retired.txt", packId: pack.id,
         bytes: new TextEncoder().encode("not a payment").buffer });
@@ -59,7 +59,7 @@ describe("retirement invariants (#65)", () => {
     expect(validateSource("origination.ach", nacha, ORIGINATION_R2_PACK).overallStatus).toBe("PASS");
     const totals = readFileSync("demo-files/ach-candidates/totals-pass.txt", "utf8");
     expect(validateSource("control.txt", totals, CONTROL_TOTAL_PACK).overallStatus).toBe("PASS");
-    expect(FORMAT_PACKS).toContain(CONTROL_TOTAL_PACK);
+    expect(findEnabledFormatPack(CONTROL_TOTAL_PACK.id)).toBeUndefined();
   });
 
   it("preserves hidden CSV Wire's parser, rules, coverage and direct test execution", () => {

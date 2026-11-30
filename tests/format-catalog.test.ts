@@ -10,11 +10,11 @@ import { FORMAT_PACKS } from "../src/format-packs";
 
 describe("focused customer format catalog", () => {
   it("lists only executable retained families; excludes retired and hidden candidates", () => {
-    expect(FORMAT_CATALOG.map(item => item.id)).toEqual(["pain-001", "nacha", "huntington-control-totals"]);
-    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["pain.001", "NACHA", "ACH Control Totals"]);
+    expect(FORMAT_CATALOG.map(item => item.id)).toEqual(["pain-001", "nacha"]);
+    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["pain.001", "NACHA"]);
     expect(FORMAT_CATALOG.filter(item => item.status === "DEMO_SUPPORTED")).toHaveLength(1);
-    expect(FORMAT_CATALOG.filter(item => item.status === "CANDIDATE_SUPPORTED")).toHaveLength(2);
-    for (const hiddenOrRetired of ["pain-008", "x12-820", "nacha-returns", "huntington-ack", "bai2", "csv-wire"]) {
+    expect(FORMAT_CATALOG.filter(item => item.status === "CANDIDATE_SUPPORTED")).toHaveLength(1);
+    for (const hiddenOrRetired of ["huntington-control-totals", "pain-008", "x12-820", "nacha-returns", "huntington-ack", "bai2", "csv-wire"]) {
       expect(findCatalogEntry(hiddenOrRetired)).toBeUndefined();
     }
   });
@@ -22,7 +22,7 @@ describe("focused customer format catalog", () => {
   it("exposes only R2 in NACHA, without claiming annual specification compliance", () => {
     expect(findCatalogEntry("nacha")?.versions).toEqual([{
       id: "origination-expanded-public-2026-r2",
-      label: "Expanded entries and declared healthcare — candidate (2026 r2)",
+      label: "NACHA Origination",
       validationProfileId: "nacha-origination-expanded-public-2026-r2",
       extensions: [".ach", ".txt"],
     }]);
@@ -31,10 +31,10 @@ describe("focused customer format catalog", () => {
     }
   });
 
-  it("maps exactly three customer versions to the executable pack registry", () => {
+  it("maps exactly two customer versions to the executable pack registry", () => {
     const ids = FORMAT_CATALOG.flatMap(item =>
       item.versions.flatMap(version => version.validationProfileId ? [version.validationProfileId] : []));
-    expect(ids).toHaveLength(3);
+    expect(ids).toHaveLength(2);
     expect(new Set(ids)).toEqual(new Set(FORMAT_PACKS.map(pack => pack.id)));
     expect(findCatalogEntry("pain-001")?.versions.map(v => v.id)).toEqual(["pain.001.001.03"]);
   });

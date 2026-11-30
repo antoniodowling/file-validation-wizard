@@ -1,8 +1,8 @@
 # ReadMe installation
 
-This package provides the File Validation Wizard and optional File Explorer in two dedicated pages, inline Guide components, and link-triggered modals. **Only three profiles are currently customer-selectable**: PAIN.001 V3 (`pain.001.001.03`), NACHA origination R2 (`origination-expanded-public-2026-r2`), and Huntington's separate Control Total candidate (`control-total-public-2026-r1`). The Control Total is optional; NACHA validates its own control records independently.
+The Wizard offers PAIN.001 V3 (`pain.001.001.03`) and NACHA Origination R2 (`origination-expanded-public-2026-r2`). The two dedicated pages, inline components and link-triggered modals use the same bundle.
 
-The older PAIN.001 versions, PAIN.008, standalone EDI 820, original/R1 NACHA, network Returns, File Received ACK, and BAI2 are **retired**, not offered as current validator selections. CSV Wire remains **hidden and incomplete, not retired**; its implementation, tests and coverage are preserved internally. Historical results, fixtures, and published coverage snapshots remain available in the repository, but retired IDs cannot initiate a new customer-facing validation. NACHA R2 supports CCD, PPD, CTX, WEB and TEL batches and retains CTX X12 remittance syntax checks. All profiles are unapproved for production; embedding does not change that status.
+ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests. Shared X12 parsing supports CTX remittance within NACHA R2.
 
 ## Shared installation
 
@@ -49,7 +49,7 @@ Create a component in **Settings → Custom Components**, using `PaymentFileVali
 />
 ```
 
-The wrapper passes settings to the shared bundle. An active version starts at Upload; users can review the selected format in step 1. `lockSelection` prevents changing a recognized, executable preset. Unknown, retired, or hidden format/version settings **never enable validation or silently fall back to another version**. NACHA uses `format="NACHA"` and `version="origination-expanded-public-2026-r2"`; the optional Control Total profile uses `format="ACH Control Totals"` and `version="control-total-public-2026-r1"`. Multiple instances have independent file state and unique control IDs. Coverage and exports retain the ruleset and guide revisions and exclusions.
+The wrapper passes settings to the shared bundle. An active version starts at Upload; users can review the selected format in step 1. `lockSelection` prevents changing a recognized, executable preset. Unknown, retired, or hidden format/version settings **never enable validation or silently fall back to another version**. NACHA uses `format="NACHA"` and `version="origination-expanded-public-2026-r2"`. Multiple instances have independent file state and unique control IDs. Coverage and exports retain the ruleset and guide revisions and exclusions.
 
 For an HTML mount instead of MDX, use:
 

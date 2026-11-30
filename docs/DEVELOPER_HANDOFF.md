@@ -1,11 +1,14 @@
 # File Format Validation Wizard: developer handoff
 
-Updated 2026-10-14 (historical implementation checkpoint).
+## Transfer the two-profile catalog
 
-> **Active retirement in progress, 2026-11-16 ([issue #65](https://github.com/antoniodowling/file-validation-wizard/issues/65)):** The customer catalog and worker now admit only PAIN.001 `pain.001.001.03` (V3), NACHA `origination-expanded-public-2026-r2`, and Huntington standalone `control-total-public-2026-r1`. Thirteen other prior profiles are retired from active execution but still available in `ALL_FORMAT_PACKS` for historical direct-engine regression. CSV Wire is hidden/incomplete and retained in `HIDDEN_FORMAT_PACKS`. R2 no longer spreads the retired origination packs; shared ISO parsing, CTX X12 scanning, NACHA internal control arithmetic and the optional separate Control Total parser all remain intact. See [active three-profile coverage](coverage/active-profiles-2026-11-16.json) versus [unchanged 17-profile published snapshot](coverage/report-schema-4.0.0.json). The checked-in ReadMe bundle **must be regenerated and tested before release**; unqualified local source changes are not acceptance.
+Use the transfer commit in [PR #66](https://github.com/antoniodowling/file-validation-wizard/pull/66). This change assumes the [R2 consolidation](NACHA_R2_HANDOFF.md) is installed.
 
-Historical notes below describe past checkpoints, not current customer availability.
- This guide covers the current code, profiles, and developer workflow. Historical test results apply to their recorded checkpoints. Actual ReadMe integration, manual accessibility, standards conformance, and production approval still need separate verification.
+1. Compare your copies of `src/format-catalog.ts` and `src/format-packs.ts` with baseline `e6b11f0d1e6e8f54c7e2baf15991ee7d2af5b99f`. Copy both files from the transfer commit if they match the baseline. For locally customized copies, apply the catalog and active-registry hunks to preserve customizations.
+2. Build your application. For ReadMe use `npm run build:readme` in your customized repository and use its generated JavaScript. These are the only two runtime source edits when the UI and worker use the shared catalog and registry.
+3. Verify the picker offers PAIN.001.001.03 and NACHA Origination R2. Open a locked Huntington Control Total preset and confirm you can choose a supported format. Its worker ID `huntington-control-total-public-2026-r1` must return `PROFILE_UNAVAILABLE`.
+
+ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests. [Active coverage](coverage/active-profiles.json) lists the two supported profiles.
 
 ## What to use
 
@@ -67,7 +70,7 @@ Roles identify responsibilities, not an assigned successor or approval. Passing 
 
 ## Demo and test files
 
-For the current browser select only the [three-profile manual examples](../README.md#current-manual-examples). The earlier PAIN.001 .09, EDI, ACH Returns, ACK, BAI2 and CSV Wire upload kits are archival regression inputs; do not advertise them as executable public choices.
+For the current browser select only the [two-profile manual examples](../README.md#current-manual-examples). The earlier PAIN.001 .09, EDI, ACH Returns, ACK, BAI2 and CSV Wire upload kits are archival regression inputs; do not advertise them as executable public choices.
 
 The larger kits are regression fixtures: [original NACHA](../demo-files/nacha/README.md) has 69 files, [expanded r1](../demo-files/nacha-expanded/README.md) has 159, and [the latest four ACH candidates](../demo-files/ach-candidates/README.md) have 57. Six PAIN.001 XML files sit directly in `demo-files/`. Their expected results and hashes are preserved in tests and manifests. The [BAI2 kit](../demo-files/bai2/README.md) adds 21 synthetic fixtures and one preserved public guide sample, bound to [its separate coverage revision](coverage/bai2-candidate-1.0.0.json).
 

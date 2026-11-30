@@ -26,7 +26,7 @@ test("self-contained ReadMe package mounts on demand and validates locally", asy
   await expect(page.locator("#format-search")).toBeVisible();
   await expect(page.locator("[data-file-explorer]")).toHaveCount(0);
   await page.locator("#format-search").focus();
-  await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(3);
+  await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(2);
   await page.locator("#format-search").fill("pain.001");
   await page.getByRole("option", { name: /pain\.001/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
@@ -236,6 +236,26 @@ test("ReadMe inline NACHA preset validates the mixed retained R2 fixture", async
   await expect(routing.locator(".finding-line")).toHaveText("3");
 });
 
+test("ReadMe retired NACHA presets cannot lock or advance selection", async ({ page }) => {
+  const retired = ["origination-public-2026", "origination-expanded-public-2026-r1"];
+  await installPackage(page, `<main>${retired.map(version =>
+    `<div data-payment-file-validator data-format="NACHA" data-version="${version}" data-lock-selection="true"></div>`,
+  ).join("")}</main>`);
+  const roots = page.locator("main > [data-payment-file-validator]");
+  await expect(roots).toHaveCount(retired.length);
+  for (const root of await roots.all()) {
+    const select = root.locator('[id$="version-select"]');
+    const next = root.getByRole("button", { name: "Continue" });
+    await expect(select).toBeEnabled();
+    await expect(select).toHaveValue("");
+    await expect(select.locator("option")).toHaveText(["Select a version", "NACHA Origination"]);
+    await expect(next).toBeDisabled();
+    await select.selectOption("origination-expanded-public-2026-r2");
+    await next.click();
+    await expect(root.getByRole("heading", { name: "Upload your NACHA / ACH file" })).toBeVisible();
+  }
+});
+
 test("wizard-only results show source lines for errors and warnings without an explorer", async ({ page }) => {
   await installPackage(page, `<main><div id="hnb-payment-file-validator" data-payment-file-validator data-format="PAIN.001" data-version="pain.001.001.03"></div></main>`);
   const source = readFileSync(demoFile("pain.001.001.09-multiple-errors.xml"), "utf8")
@@ -308,4 +328,21 @@ test("CSV Wire remains hidden from ReadMe format search but archived tests remai
   const search = page.getByRole("combobox", { name: "File format" });
   await search.fill("CSV Wire");
   await expect(page.getByRole("option", { name: /CSV Wire/i })).toHaveCount(0);
+});
+
+for (const [format, version] of [
+  ["ACH Control Totals", "control-total-public-2026-r1"],
+  ["ACH Returns", "returns-network-public-2026-r1"],
+  ["CSV Wire", "huntington-csv-wire-public-2026-r1"],
+  ["PAIN.001", "pain.001.001.09"],
+]) test(`a locked ${version} preset allows an explicit switch to V3`, async ({ page }) => {
+  await installPackage(page, `<main><div data-payment-file-validator data-format="${format}" data-version="${version}" data-lock-selection="true"></div></main>`);
+  const next = page.getByRole("button", { name: "Continue" });
+  await expect(next).toBeDisabled();
+  const search = page.getByRole("combobox", { name: "File format" });
+  await search.fill("pain.001");
+  await page.getByRole("option", { name: /Customer Credit Transfer Initiation/ }).click();
+  await page.getByLabel("Version", { exact: true }).selectOption("pain.001.001.03");
+  await next.click();
+  await expect(page.getByRole("heading", { name: "Upload your pain.001.001.03 file" })).toBeVisible();
 });

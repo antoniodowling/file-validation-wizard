@@ -34,8 +34,7 @@ const entry = (
 
 // Each catalog entry has executable validation. The NACHA label identifies a
 // public-source candidate profile, without claiming complete 2026 Rules approval.
-// Only currently supported customer-facing profiles belong here. Retired packs
-// and the intentionally hidden CSV Wire implementation are not selectable.
+// Only currently supported customer-facing profiles belong here. Retired and deferred profiles are not selectable.
 export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
   entry("pain-001", "ISO 20022", "pain.001", "Customer Credit Transfer Initiation", [
     "PAIN.001", "Customer Credit Transfer Initiation", "ISO XML",
@@ -50,17 +49,9 @@ export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
     "Internet-Initiated", "Telephone-Initiated",
   ], [Object.freeze({
     id: "origination-expanded-public-2026-r2",
-    label: "Expanded entries and declared healthcare — candidate (2026 r2)",
+    label: "NACHA Origination",
     extensions: ACH_EXTENSIONS,
     validationProfileId: "nacha-origination-expanded-public-2026-r2",
-  })]),
-  entry("huntington-control-totals", "Huntington", "ACH Control Totals", "Separate 58-column Control Total File", [
-    "Huntington totals", "ACH totals",
-  ], [Object.freeze({
-    id: "control-total-public-2026-r1",
-    label: "58-column standalone candidate (2026 r1)",
-    extensions: Object.freeze([".txt"]),
-    validationProfileId: "huntington-control-total-public-2026-r1",
   })]),
 ]);
 

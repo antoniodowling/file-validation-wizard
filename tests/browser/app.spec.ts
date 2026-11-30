@@ -66,7 +66,7 @@ test("starts with format search and keeps later-step messaging inside its step",
   await page.locator("#format-search").focus();
   await expect(page.locator("#format-search")).toHaveCSS("outline-style", "none");
   await expect(page.locator("#format-search")).toHaveCSS("box-shadow", /rgb\(3, 79, 84\).*inset/);
-  await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(3);
+  await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(2);
   await expect(page.locator(".format-list-header")).toHaveText("FormatCodeStandard");
   await expect(page.locator(".support-badge")).toHaveCount(0);
   await expect(page.locator('#format-listbox [role="option"]').first().locator("span")).toHaveCount(3);
@@ -190,15 +190,14 @@ test("offers only active formats and rejects retired and hidden searches", async
   const search = page.locator("#format-search");
   await search.focus();
   const options = page.locator('#format-listbox [role="option"]');
-  await expect(options.locator("span:nth-child(2)")).toHaveText(["pain.001", "NACHA", "ACH Control Totals"]);
-  for (const retired of ["PAIN.008", "EDI 820", "BAI2", "CSV Wire", "ACH Returns", "File Received ACK"]) {
+  await expect(options.locator("span:nth-child(2)")).toHaveText(["pain.001", "NACHA"]);
+  for (const retired of ["PAIN.008", "EDI 820", "BAI2", "CSV Wire", "ACH Control Totals", "ACH Returns", "File Received ACK"]) {
     await search.fill(retired);
     await expect(options, retired).toHaveCount(0);
   }
   for (const [query, version] of [
     ["pain.001", "pain.001.001.03"],
     ["NACHA", "origination-expanded-public-2026-r2"],
-    ["Control Totals", "control-total-public-2026-r1"],
   ] as const) {
     await search.fill(query);
     await (query === "NACHA" ? options.filter({hasText:"ACH Payment Instructions"}) : options).click();
@@ -599,7 +598,6 @@ test("NACHA R2 candidate runs locally, exports its coverage, navigates a failure
 });
 
 for (const scenario of [
-  {query:"Control Totals", option:/ACH Control Totals/i, version:"control-total-public-2026-r1", pass:"totals-pass.txt", fail:"totals-date-fail.txt"},
   {query:"NACHA", option:/NACHA.*ACH Payment Instructions/i, version:"origination-expanded-public-2026-r2", pass:"origination-healthcare-pass.ach", fail:"origination-healthcare-trn-fail.ach"},
 ]) test(`candidate ${scenario.version} validates locally and navigates malformed fields`, async ({page}) => {
   const posts:string[]=[]; page.on("request",request=>{if(request.postData()?.includes("SYNTHETIC"))posts.push(request.url());});

@@ -6,7 +6,7 @@ import {
   HIDDEN_FORMAT_PACKS,
   CSV_WIRE_PACK,
   ORIGINATION_R2_PACK,
-  EXPANDED_NACHA_PACK,
+  RETURNS_PACK, CONTROL_TOTAL_PACK,
   findEnabledFormatPack,
   assertFormatPackRegistry,
   enabledFormatPacks,
@@ -15,19 +15,18 @@ import {
 import { isoPack } from "./helpers";
 
 describe("format-pack release gates", () => {
-  it("exposes three retained profiles and preserves archival definitions", () => {
+  it("exposes two retained profiles and preserves archival definitions", () => {
     expect(FORMAT_PACKS.map(pack => pack.id)).toEqual([
       "pain-001-03",
       "nacha-origination-expanded-public-2026-r2",
-      "huntington-control-total-public-2026-r1",
     ]);
-    expect(enabledFormatPacks()).toHaveLength(3);
+    expect(enabledFormatPacks()).toHaveLength(2);
     expect(FORMAT_PACKS.filter(pack => pack.mode === "DEMO")).toHaveLength(1);
-    expect(FORMAT_PACKS.filter(pack => pack.mode === "CANDIDATE").map(pack => pack.family)).toEqual(["NACHA", "Huntington Control Totals"]);
-    expect(ALL_FORMAT_PACKS).toHaveLength(17);
-    expect(RETIRED_FORMAT_PACKS).toHaveLength(13);
-    expect(new Set(RETIRED_FORMAT_PACKS.map(pack => pack.id)).size).toBe(13);
-    expect(HIDDEN_FORMAT_PACKS).toEqual([CSV_WIRE_PACK]);
+    expect(FORMAT_PACKS.filter(pack => pack.mode === "CANDIDATE").map(pack => pack.family)).toEqual(["NACHA"]);
+    expect(ALL_FORMAT_PACKS).toHaveLength(15);
+    expect(RETIRED_FORMAT_PACKS).toHaveLength(10);
+    expect(new Set(RETIRED_FORMAT_PACKS.map(pack => pack.id)).size).toBe(10);
+    expect(HIDDEN_FORMAT_PACKS).toEqual([RETURNS_PACK, CONTROL_TOTAL_PACK, CSV_WIRE_PACK]);
     for (const pack of [...RETIRED_FORMAT_PACKS, ...HIDDEN_FORMAT_PACKS]) {
       expect(findEnabledFormatPack(pack.id), pack.id).toBeUndefined();
     }
@@ -39,7 +38,7 @@ describe("format-pack release gates", () => {
       kind: "NACHA_FIXED", profile: "origination-expanded-public-2026-r2",
       secCodes: ["CCD", "PPD", "CTX", "WEB", "TEL"],
     });
-    expect(ORIGINATION_R2_PACK.rules.map(rule => rule.id)).toEqual(EXPANDED_NACHA_PACK.rules.map(rule => rule.id));
+    expect(ORIGINATION_R2_PACK.rules.map(rule => rule.id)).toEqual(["nacha.non-empty-source"]);
     expect(ORIGINATION_R2_PACK.rules[0]?.evaluate({ source: "", parserKind: "NACHA_FIXED" }).outcome).toBe("ERROR");
     expect(ORIGINATION_R2_PACK.rules[0]?.evaluate({ source: "1", parserKind: "NACHA_FIXED" }).outcome).toBe("PASS");
   });
