@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 const historical = {
+  "docs/coverage/report-schema-4.0.0.json": "cf50033c293224eab40d1089eb55b616077c67b66868436545736ce9d5a5d8f0",
   "docs/coverage/nacha-retired-report-schema-4.0.0.json": "77e069769f46adb55133794e32be35f49bcbb8076d96a7f670590a46975b4d06",
   "docs/coverage/bai2-candidate-1.1.0.json": "373f124b1aee9d58eed3c66a407a843f3db0bcc114905f3abb4830da6321d6ea",
   "docs/coverage/edi-ruleset-2.1.0.json": "a5e23619214805cea0648854962c3ebf3a2e2bce1edf2450a6de8936968fe78b",
