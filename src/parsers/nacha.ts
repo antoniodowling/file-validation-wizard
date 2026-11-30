@@ -148,10 +148,10 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     const description = slice(bh, 54, 63);
     const upperDescription = description.toUpperCase();
     const payroll = upperDescription.includes("PAYROLL");
-    const purchase = upperDescription.includes("PURCHASE");
+    const purchase = upperDescription.trimEnd() === "PURCHASE";
     const healthcare = upperDescription === "HCCLAIMPMT";
     const markers = ["ACCTVERIFY", "PAYROLL", "PURCHASE", "RETRY PYMT", "REVERSAL", "RETURN FEE", "RECLAIM", "NONSETTLED", "AUTOENROLL", "REDEPCHECK", "NO CHECK", "HCCLAIMPMT"];
-    for (const marker of markers) if (upperDescription.includes(marker)) check("description-case", description === upperDescription && (marker === "PAYROLL" ? description.startsWith(marker) : description.includes(marker)), "Company entry description case", "Declared standardized description fields must use uppercase letters, including suffixes. PAYROLL occupies the leftmost seven columns and permits three discretionary suffix characters.", bh, 54, 63);
+    for (const marker of markers) if (marker === "PURCHASE" ? purchase : upperDescription.includes(marker)) check("description-case", description === upperDescription && (marker === "PAYROLL" ? description.startsWith(marker) : description.includes(marker)), "Company entry description case", "Declared standardized description fields must use uppercase letters, including suffixes. PAYROLL occupies the leftmost seven columns and permits three discretionary suffix characters.", bh, 54, 63);
     if (healthcare) check("description-sec", sec === "CCD", "Healthcare descriptor SEC", "HCCLAIMPMT declares a healthcare CCD entry.", bh, 51, 63);
     const reversal = description.includes("REVERSAL");
     if (upperDescription.includes("REVERSAL")) check("reversal-marker", reversal, "Reversal description", "A declared reversal must include uppercase REVERSAL within the Company Entry Description.", bh, 54, 63);
