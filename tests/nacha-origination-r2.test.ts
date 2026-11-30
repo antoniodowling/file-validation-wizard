@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ORIGINATION_R2_PACK as pack } from "../src/format-packs";
 import { parseNacha, NACHA_ORIGINATION_R2_RULE_IDS } from "../src/parsers/nacha";
+import { validateSource } from "../src/validation";
 import { originationR2CoverageFor } from "../src/nacha-origination-r2-coverage";
 import { buildNacha, field } from "./nacha-builder";
 const source = (sec = "CCD", code = "22", description = "HCCLAIMPMT", payload: string | null = "TRN*1*TRACE*COMPANY~") => {
@@ -11,12 +12,47 @@ const source = (sec = "CCD", code = "22", description = "HCCLAIMPMT", payload: s
   return rows.join("\n");
 };
 const state = (text: string, id: string) => parseNacha(text, pack).results.find(result => result.ruleId === `nacha.${id}`)?.outcome;
+const numberedBatches = (numbers: string[]): string => {
+  const rows = buildNacha(numbers.map(() => ({})));
+  let batchIndex = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i]?.[0] === "5") rows[i] = field(rows[i]!, 88, 94, numbers[batchIndex]!);
+    if (rows[i]?.[0] === "8") {
+      rows[i] = field(rows[i]!, 88, 94, numbers[batchIndex]!);
+      batchIndex += 1;
+    }
+  }
+  return rows.join("\n");
+};
 describe("origination r2 declarations", () => {
   it("covers exactly the 51 parser checks and the configured source check", () => {
     const ids = originationR2CoverageFor(pack).map(rule => rule.id);
     expect(ids).toHaveLength(52);
     expect(new Set(ids).size).toBe(52);
     expect(new Set(ids)).toEqual(new Set([...NACHA_ORIGINATION_R2_RULE_IDS, ...pack.rules.map(rule => rule.id)]));
+  });
+  it("accepts a first zero batch without warning, while enforcing ascending numeric values and matching controls", () => {
+    const input = numberedBatches(["0000000", "0000001", "0000002"]);
+    const run = validateSource("synthetic.ach", input, pack);
+    expect(run.overallStatus).toBe("PASS");
+    expect(run.errorCount).toBe(0);
+    expect(run.warningCount).toBe(0);
+    expect(run.results.find(rule => rule.ruleId === "nacha.batch-number")?.outcome).toBe("PASS");
+    expect(run.results.find(rule => rule.ruleId === "nacha.batch-mirror")?.outcome).toBe("PASS");
+    expect(state(numberedBatches(["0000000"]), "batch-number")).toBe("PASS");
+    expect(state(numberedBatches(["0000001", "0000002"]), "batch-number")).toBe("PASS");
+    // Gaps are explicitly allowed; only strict order, numeric syntax and control mirroring apply.
+    expect(state(numberedBatches(["0000000", "0000002"]), "batch-number")).toBe("PASS");
+    for (const numbers of [
+      ["0000000", "0000000"],
+      ["0000000", "0000002", "0000001"],
+      ["0000001", "0000000"],
+      ["INVALID"],
+    ]) expect(state(numberedBatches(numbers), "batch-number"), numbers.join(",")).toBe("ERROR");
+    const badMirror = numberedBatches(["0000000"]).split("\n");
+    badMirror[3] = field(badMirror[3]!, 88, 94, "0000001");
+    const mismatch = parseNacha(badMirror.join("\n"), pack);
+    expect(mismatch.results.find(rule => rule.ruleId === "nacha.batch-mirror")?.outcome).toBe("ERROR");
   });
   it("accepts declared healthcare CCD with a whole TRN and preserves payload padding", () => {
     const text = source();
