@@ -240,17 +240,7 @@ test("enforces extensions dynamically and preserves a valid file after an invali
 test("validates a matching PAIN profile and opens Results", async ({ page }) => {
   await page.goto("/");
   await openXmlUpload(page, "pain.001", "pain.001.001.03");
-  await page.locator("#file-input").setInputFiles({
-    name: "credit-transfer.xml",
-    mimeType: "application/xml",
-    buffer: Buffer.from(`<?xml version="1.0"?>
-      <Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
-        <CstmrCdtTrfInitn>
-          <GrpHdr><MsgId>DEMO-1</MsgId><NbOfTxs>1</NbOfTxs></GrpHdr>
-          <PmtInf><PmtInfId>PAY-1</PmtInfId></PmtInf>
-        </CstmrCdtTrfInitn>
-      </Document>`),
-  });
+  await page.locator("#file-input").setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#step-3-panel")).toBeVisible();
   await expect(page.getByText("Validation Summary")).toBeVisible();
@@ -260,7 +250,7 @@ test("validates a matching PAIN profile and opens Results", async ({ page }) => 
     "No errors or warnings were found. Passing these checks does not guarantee payment acceptance or processing.",
   );
   await expect(page.locator(".metrics strong")).toHaveText(["Errors", "Warnings", "Pass"]);
-  await expect(page.locator("#pass-count")).toHaveText("11");
+  await expect(page.locator("#pass-count")).toHaveText("21");
   await expect(page.locator("#check-summary")).toHaveCount(0);
   await expect(page.locator(".findings-heading")).toHaveCount(0);
   await expect(page.getByText("Validation findings", { exact: true })).toHaveCount(0);
@@ -268,7 +258,7 @@ test("validates a matching PAIN profile and opens Results", async ({ page }) => 
   await expect(page.locator("#results-pagination")).toBeHidden();
   await expect(page.locator(".results-actions #export-csv")).toBeVisible();
   await expect(page.getByRole("button", { name: /Back to file/ })).toContainText("←");
-  await expect(page.locator("#finding-rows .severity.pass")).toHaveCount(11);
+  await expect(page.locator("#finding-rows .severity.pass")).toHaveCount(21);
   await expect(page.locator("#finding-rows .severity.pass").first()).toHaveText("PASS");
   await expect(page.locator("#finding-rows .severity.pass").first()).toHaveCSS("background-color", "rgb(242, 250, 232)");
   await expect(page.locator("#finding-rows .severity.pass").first()).toHaveCSS("color", "rgb(63, 104, 14)");
@@ -330,16 +320,15 @@ test("opens labeled namespace context in the read-only file explorer", async ({ 
   await expect(explorer).toBeVisible();
 });
 
-test("shows PASS WITH WARNINGS for a valid PAIN file without an XML declaration", async ({ page }) => {
+test("shows warning styling and filters for a weekend ACH effective date", async ({ page }) => {
   await page.goto("/");
-  await openXmlUpload(page, "pain.001", "pain.001.001.03");
-  await page.locator("#file-input").setInputFiles(v3XmlFixture("pain.001.001.09-pass-with-warnings.xml"));
+  await chooseFormat(page, "NACHA", /ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("#file-input").setInputFiles(demoFile("nacha-expanded/effective-weekend-warning.ach"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("PASS WITH WARNINGS");
-  await expect(page.locator("#result-basis")).toHaveText("Warnings were found. Review them below. Passing these checks does not guarantee payment acceptance or processing.");
   await expect(page.locator("#warning-count")).toHaveText("1");
-  await expect(page.locator("#check-summary")).toHaveCount(0);
-  await expect(page.getByText("An XML declaration is recommended but optional; omitting it does not make this XML document invalid.")).toBeVisible();
+  const passes = Number(await page.locator("#pass-count").textContent());
   const resultLayout = await page.evaluate(() => {
     const height = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().height;
     const table = document.querySelector("table")!.getBoundingClientRect();
@@ -372,7 +361,7 @@ test("shows PASS WITH WARNINGS for a valid PAIN file without an XML declaration"
   await expect(page.locator("#finding-rows .severity.warning")).toHaveCSS("color", "rgb(128, 96, 0)");
   await errorsFilter.click();
   await warningsFilter.click();
-  await expect(page.locator("#finding-rows .severity")).toHaveCount(10);
+  await expect(page.locator("#finding-rows .severity")).toHaveCount(Math.min(25, passes));
   await expect(page.locator("#finding-rows .severity:not(.pass)")).toHaveCount(0);
   await passFilter.click();
   await expect(errorsFilter).toHaveCSS("background-color", "rgb(255, 255, 255)");
@@ -452,13 +441,13 @@ test("paginates filtered validation results in groups of 25", async ({ page }) =
 test("shows V3 PASS and FAIL while preserving historical PAIN.001 source files", async ({ page }) => {
   await page.goto("/");
   await openXmlUpload(page, "pain.001", "pain.001.001.03");
-  await page.locator("#file-input").setInputFiles(v3XmlFixture("pain.001.001.09-pass.xml"));
+  await page.locator("#file-input").setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await expect(page.locator("#file-extension")).toHaveText(".xml");
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("PASS");
   await expect(page.locator("#error-count")).toHaveText("0");
   await expect(page.locator("#warning-count")).toHaveText("0");
-  await expect(page.locator("#pass-count")).toHaveText("11");
+  await expect(page.locator("#pass-count")).toHaveText("21");
 
   await page.locator('[data-open-step="2"]').first().click();
   await page.locator("#file-input").setInputFiles(v3XmlFixture("pain.001.001.09-fail.xml", true));

@@ -40,13 +40,22 @@ test("accessibility: upload and invalid-extension error", async ({ page }, info)
 
 for (const [fixture, outcome] of [
   ["pass", "PASS"],
-  ["pass-with-warnings", "PASS WITH WARNINGS"],
+  ["weekend", "PASS WITH WARNINGS"],
   ["fail", "FAIL"],
   ["syntax-error", "FAIL"],
 ] as const) {
   test(`accessibility: results ${fixture}`, async ({ page }, info) => {
-    await uploadStep(page);
-    await page.locator("#file-input").setInputFiles(v3Fixture(fixture));
+    if (fixture === "weekend") {
+      await page.goto("/");
+      await page.locator("#format-search").fill("NACHA");
+      await page.getByRole("option", { name: /ACH Payment Instructions/ }).click();
+      await page.locator("#version-select").selectOption("origination-expanded-public-2026-r2");
+      await page.getByRole("button", { name: "Continue" }).click();
+      await page.locator("#file-input").setInputFiles(resolve("demo-files/nacha-expanded/effective-weekend-warning.ach"));
+    } else {
+      await uploadStep(page);
+      await page.locator("#file-input").setInputFiles(fixture === "pass" ? resolve("demo-files/pain.001.001.03-pass.xml") : v3Fixture(fixture));
+    }
     await page.getByRole("button", { name: "Validate file" }).click();
     await expect(page.locator("#results-title")).toHaveText(outcome);
     await expect(page.locator(".cm-content")).toBeVisible();

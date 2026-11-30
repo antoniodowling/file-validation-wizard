@@ -5,7 +5,7 @@ import { findEnabledFormatPack } from "../src/format-packs";
 import { mountPaymentFileValidator } from "../src/app";
 import { VALIDATION_DEADLINE_MS, type WorkerRequest, type WorkerResponse } from "../src/types";
 import { validateWorkerRequest } from "../src/worker-request";
-import { validPain001 } from "./helpers";
+import validPain001 from "../demo-files/pain.001.001.03-pass.xml?raw";
 
 const control = vi.hoisted(() => ({ workers: [] as FakeWorker[], refuseStart: false, refuseSend: false }));
 class FakeWorker extends EventTarget {
@@ -31,7 +31,7 @@ vi.mock("bootstrap-icons/icons/exclamation-triangle.svg?raw", () => ({ default: 
 let root: HTMLDivElement;
 let unmount: () => void;
 const q = <T extends HTMLElement = HTMLElement>(selector: string): T => root.querySelector<T>(selector)!;
-const bytes = () => new TextEncoder().encode(validPain001.replace("pain.001.001.99", "pain.001.001.03")).buffer;
+const bytes = () => new TextEncoder().encode(validPain001).buffer;
 function chooseFile(name: string, read: () => Promise<ArrayBuffer> = async () => bytes()) {
   const file = new File(["synthetic"], name);
   Object.defineProperty(file, "arrayBuffer", { value: read });
@@ -68,7 +68,7 @@ afterEach(() => { unmount(); root.remove(); vi.clearAllTimers(); vi.useRealTimer
 
 describe("validation lifecycle", () => {
   it("shows line numbers in a compact mount and clears them when the file is replaced", async () => {
-    const source = validPain001.replace("pain.001.001.99", "pain.001.001.03").replace("<NbOfTxs>1", "<NbOfTxs>bad");
+    const source = validPain001.replace("<NbOfTxs>1", "<NbOfTxs>bad");
     chooseFile("same.xml", async () => new TextEncoder().encode(source).buffer);
     await start();
     const worker = control.workers[0]!;
@@ -83,7 +83,7 @@ describe("validation lifecycle", () => {
     const locations = locateFindings(source, findEnabledFormatPack("pain-001-03")!, completion.run);
     const response: WorkerResponse = { type: "explorer-ready", snapshotId: worker.requests[0]!.snapshotId!, locations: [], lines: findingLines(source, locations) };
     worker.respond(response);
-    expect(Array.from(root.querySelectorAll("#finding-rows tr")).find(row => row.textContent?.includes("Number of transactions"))!.querySelector(".finding-line")!.textContent).toBe("4");
+    expect(Array.from(root.querySelectorAll("#finding-rows tr")).find(row => row.textContent?.includes("Number of transactions"))!.querySelector(".finding-line")!.textContent).toBe("7");
     expect(worker.terminated).toBe(true);
     q<HTMLButtonElement>('[data-open-step="2"].button').click();
     chooseFile("same.xml"); await start();
@@ -233,17 +233,15 @@ describe("validation lifecycle", () => {
 
   it("preserves finding-action focus when enrichment updates its label", async () => {
     remountWithExplorer();
-    const warningSource = validPain001
-      .replace("pain.001.001.99", "pain.001.001.03")
-      .replace(/^<\?xml[^>]+>\n/u, "");
-    chooseFile("warning.xml", async () => new TextEncoder().encode(warningSource).buffer);
+    const invalidSource = validPain001.replace("AUDIT-001", "");
+    chooseFile("invalid.xml", async () => new TextEncoder().encode(invalidSource).buffer);
     await start();
     const worker = control.workers[0]!;
     const completion = validateWorkerRequest(worker.requests[0]!);
     expect(completion.type).toBe("complete");
     if (completion.type !== "complete") return;
     worker.respond(completion);
-    const finding = completion.run.results.find((entry) => entry.outcome === "WARNING");
+    const finding = completion.run.results.find((entry) => entry.outcome === "ERROR");
     expect(finding).toBeTruthy();
     if (!finding) return;
     const action = q<HTMLButtonElement>(`[data-finding-action="${finding.ordinal}"]`);
