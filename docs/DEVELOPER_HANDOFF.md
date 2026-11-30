@@ -2,9 +2,9 @@
 
 ## Install R2 and format retirement together
 
-Download the [combined developer kit](handoff/nacha-r2-and-format-retirement.zip) and follow its README. It contains a single patch and the eight final runtime files from implementation commit `5b5f28d8701590131111b7db54075cc18a4017af`. Apply it from the pre-#90 baseline `181dd49a67b564f6b8a3468f519370b65ab5892b` or merge the relevant hunks into customized files. The patch removes the two superseded coverage modules and preserves the developer’s UI. Rebuild the ReadMe embed in the receiving repository.
+Download the [combined developer kit](handoff/nacha-r2-and-format-retirement.zip) and follow its README. It contains a single patch and the eight final runtime files from implementation commit `623a6ccb2c4417125459f92a7c27ae0b35c057bb`. Apply it from the pre-#90 baseline `181dd49a67b564f6b8a3468f519370b65ab5892b` or merge the relevant hunks into customized files. The patch removes the two superseded coverage modules and applies targeted wording and preset-compatibility edits to `src/app.ts`. Merge those hunks into the customized UI. Rebuild the ReadMe embed in the receiving repository.
 
-The final picker and worker support PAIN.001.001.03 and NACHA Origination R2. ACH Returns, Huntington Control Total and CSV Wire are deferred. [Active coverage](coverage/active-profiles.json) lists the two supported profiles.
+The final picker and worker show PAIN001.001.03 and NACHA Origination (R2). ACH Returns, Huntington Control Total and CSV Wire are deferred. [Active coverage](coverage/active-profiles.json) lists the two supported profiles.
 
 ## What to use
 
