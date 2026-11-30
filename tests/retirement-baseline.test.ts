@@ -1,9 +1,11 @@
+import "./nacha-fixture-clock";
 import { createHash } from "node:crypto";
 import { expect, it } from "vitest";
 import { ALL_FORMAT_PACKS } from "../src/format-packs";
 import { syntheticSample } from "../src/samples";
 import { validateSource } from "../src/validation";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
+
 
 it("preserves baseline JSON and CSV for every profile's synthetic samples", () => {
   const hash = createHash("sha256");
@@ -15,5 +17,5 @@ it("preserves baseline JSON and CSV for every profile's synthetic samples", () =
       }
     }
   }
-  expect(hash.digest("hex")).toMatchInlineSnapshot(`"29c5c0e30869b91ee5ef676931b3bcacb269bd4be5ac2e4c1db94a34dec9d81a"`);
+  expect(hash.digest("hex")).toMatchInlineSnapshot(`"369586bd3287a53215f9126a461a76e6e3a3d364a74d6b8d8b3b95f44ac4380d"`);
 });

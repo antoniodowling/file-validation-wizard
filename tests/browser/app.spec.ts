@@ -1,3 +1,4 @@
+import { fixtureIsPast } from "./nacha-fixture-date";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { resolve } from "node:path";
@@ -167,7 +168,7 @@ test("validates mixed NACHA files, warnings and errors with exact source navigat
     await page.getByRole("button", { name: "Validate file" }).click();
   };
   await upload("mixed-entry-types-pass.ach");
-  await expect(page.locator("#results-title")).toHaveText("PASS");
+  await expect(page.locator("#results-title")).toHaveText(fixtureIsPast("2026-10-15") ? "PASS WITH WARNINGS" : "PASS");
   await expect(page.locator("#result-basis")).not.toContainText(/candidate|demo/i);
   const download = page.waitForEvent("download");
   await page.locator("#export-csv").click();
@@ -573,7 +574,7 @@ test("NACHA R2 candidate runs locally, exports its coverage, navigates a failure
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#file-input").setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await page.getByRole("button", { name: "Validate file" }).click();
-  await expect(page.locator("#results-title")).toHaveText("PASS");
+  await expect(page.locator("#results-title")).toHaveText(fixtureIsPast("2026-10-15") ? "PASS WITH WARNINGS" : "PASS");
   await expect(page.locator("#result-basis")).not.toContainText(/candidate|demo/i);
   const csvDownload = page.waitForEvent("download"); await page.locator("#export-csv").click();
   const csv = await csvDownload; expect(csv.suggestedFilename()).toContain("origination-expanded-public-2026-r2");
@@ -605,12 +606,15 @@ for (const scenario of [
   await page.getByRole("button",{name:"Continue"}).click();
   await page.locator("#file-input").setInputFiles(demoFile(`ach-candidates/${scenario.pass}`));
   await page.getByRole("button",{name:"Validate file"}).click();
-  await expect(page.locator("#results-title")).toHaveText("PASS");
+  // Historical 2026-10-14 NACHA samples correctly warn once that date has passed.
+  const dated = fixtureIsPast("2026-10-14");
+  await expect(page.locator("#results-title")).toHaveText(dated ? "PASS WITH WARNINGS" : "PASS");
   await expect(page.locator("#reported-disposition")).toBeHidden();
   const download=page.waitForEvent("download"); await page.locator("#export-json").click();
   const report=await download; const file=await report.path();
   const {readFileSync}=await import("node:fs"); const json=JSON.parse(readFileSync(file!,"utf8"));
-  expect(json.exportSchemaVersion).toBe("4"); expect(json.verdict).toBe("PASS");
+  expect(json.exportSchemaVersion).toBe("4"); expect(json.verdict).toBe(dated ? "PASS_WITH_WARNINGS" : "PASS");
+  if (dated) expect(json.results.some((r: { ruleId: string; outcome: string }) => r.ruleId === "nacha.effective-past" && r.outcome === "WARNING")).toBe(true);
   await page.getByRole("button",{name:"Back to file"}).click();
   await page.locator("#file-input").setInputFiles(demoFile(`ach-candidates/${scenario.fail}`));
   await page.getByRole("button",{name:"Validate file"}).click();

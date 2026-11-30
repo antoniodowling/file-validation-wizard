@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ORIGINATION_R2_PACK as pack } from "../src/format-packs";
 import { parseNacha, NACHA_ORIGINATION_R2_RULE_IDS } from "../src/parsers/nacha";
 import { originationR2CoverageFor } from "../src/nacha-origination-r2-coverage";
@@ -11,11 +11,14 @@ const source = (sec = "CCD", code = "22", description = "HCCLAIMPMT", payload: s
   return rows.join("\n");
 };
 const state = (text: string, id: string) => parseNacha(text, pack).results.find(result => result.ruleId === `nacha.${id}`)?.outcome;
+// Historical synthetic files use 2026-10-14. Freeze "today" for deterministic fixtures.
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T12:00:00Z")); });
+afterEach(() => vi.useRealTimers());
 describe("origination r2 declarations", () => {
-  it("covers exactly the 51 parser checks and the configured source check", () => {
+  it("covers exactly the 53 parser checks and the configured source check", () => {
     const ids = originationR2CoverageFor(pack).map(rule => rule.id);
-    expect(ids).toHaveLength(52);
-    expect(new Set(ids).size).toBe(52);
+    expect(ids).toHaveLength(54);
+    expect(new Set(ids).size).toBe(54);
     expect(new Set(ids)).toEqual(new Set([...NACHA_ORIGINATION_R2_RULE_IDS, ...pack.rules.map(rule => rule.id)]));
   });
   it("accepts declared healthcare CCD with a whole TRN and preserves payload padding", () => {

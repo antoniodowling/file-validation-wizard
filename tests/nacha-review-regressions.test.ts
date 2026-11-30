@@ -1,3 +1,4 @@
+import "./nacha-fixture-clock";
 import { describe, expect, it } from "vitest";
 import { ORIGINATION_R2_PACK } from "../src/format-packs";
 import { validateSource } from "../src/validation";
