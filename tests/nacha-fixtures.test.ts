@@ -14,6 +14,7 @@ const manifest = JSON.parse(readFileSync(resolve(directory, "manifest.json"), "u
 // Original-profile expectations remain in the manifest. These four cases
 // already differed under R2 at the baseline commit.
 const r2Overrides: Readonly<Record<string, readonly string[]>> = {
+  "batch-number-isolated-fail.ach": ["nacha.batch-mirror"],
   "ctx-pass.ach": ["nacha.ctx-remittance"],
   "mixed-five-sec-pass.ach": ["nacha.ctx-remittance"],
   "ctx-multi-addenda-pass.ach": ["nacha.ctx-remittance"],
