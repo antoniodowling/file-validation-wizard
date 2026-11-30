@@ -339,7 +339,7 @@ test("shows PASS WITH WARNINGS for a valid PAIN file without an XML declaration"
   await expect(page.locator("#result-basis")).toHaveText("Warnings were found. Review them below. Passing these checks does not guarantee payment acceptance or processing.");
   await expect(page.locator("#warning-count")).toHaveText("1");
   await expect(page.locator("#check-summary")).toHaveCount(0);
-  await expect(page.getByText("Add an XML declaration to make the document encoding explicit.")).toBeVisible();
+  await expect(page.getByText("An XML declaration is recommended but optional; omitting it does not make this XML document invalid.")).toBeVisible();
   const resultLayout = await page.evaluate(() => {
     const height = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().height;
     const table = document.querySelector("table")!.getBoundingClientRect();
