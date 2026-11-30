@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
-const failingXmlSample = readFileSync(resolve("demo-files/pain.001.001.09-pass.xml"), "utf8").replaceAll("pain.001.001.09", "pain.001.001.03").replace("DEMO-PASS-001", "");
+const failingXmlSample = readFileSync(resolve("demo-files/pain.001.001.03-pass.xml"), "utf8").replace("AUDIT-001", "");
 
 test("generated pane reflow, sample upload, full source, focus and portable provenance", async ({ page }, info) => {
   await page.goto("/");
@@ -117,12 +117,11 @@ test("full-source explorer reaches findings and file end beyond 12000 characters
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("FAIL");
   await page.getByRole("button", { name: "View in file" }).click();
-  await expect(page.locator(".cm-content")).toContainText("</Document>");
-  await expect(page.locator(".cm-finding-error")).toBeVisible();
+  await expect(page.locator(".cm-finding-error")).toContainText("MsgId");
   await expect(page.getByRole("button", { name: /source window/i })).toHaveCount(0);
   const scroller = page.locator(".cm-scroller");
   await scroller.evaluate(element => { element.scrollTop = 0; });
-  await expect(page.locator(".cm-content")).toContainText('<?xml version="1.0"');
+  await expect(page.locator(".cm-content")).toContainText("<?xml version='1.0'");
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight; });
   await expect(page.locator(".cm-content")).toContainText("</Document>");
 });

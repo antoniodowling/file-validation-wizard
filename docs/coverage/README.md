@@ -67,4 +67,4 @@ Returns admit ordinary 99/COR 98 layouts; specialized variants and unqualified c
 
 Date occurrences retain the UTC reference day used for the 30-day USD bound. Quoting/layout errors suppress dependent row checks; optional checks on successful runs are not applicable when absent. Unsupported scenarios discard all occurrences and carry no verdict, with all checks not evaluated. Resource/UTF-8 failures use the existing incomplete worker path. Parser-owned locations point to original quoted fields or explicitly labeled row context; values are not echoed in finding messages.
 
-PAIN.001.001.03 revision 2.3.0 is recorded in `pain001-03-ruleset-2.3.0.json`. Use `npm run export:coverage` to refresh active profiles, or supply `-- --profile pain-001-03 --output <new-path>` for an immutable revision snapshot.
+PAIN.001.001.03 revision 2.4.0 is recorded in `pain001-03-ruleset-2.4.0.json`. The prior revision is preserved in `pain001-03-ruleset-2.3.0.json`. Use `npm run export:coverage` to refresh active profiles, or supply `-- --profile pain-001-03 --output <new-path>` for an immutable revision snapshot.

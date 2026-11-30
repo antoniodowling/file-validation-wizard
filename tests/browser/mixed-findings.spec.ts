@@ -2,19 +2,14 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
-const scenarios = [
-  { query: "pain.001", version: "pain.001.001.03", file: "pain.001.001.09-fail-with-warnings.xml" },
-  { query: "NACHA", version: "origination-expanded-public-2026-r2", file: "nacha-r2-fail-with-warnings.ach" },
-];
-for (const scenario of scenarios) test(`${scenario.query} keeps mixed warning/error findings under overall FAIL`, async ({ page }) => {
+test("NACHA keeps mixed warning/error findings under overall FAIL", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("combobox", { name: "File format" }).fill(scenario.query);
-  await page.getByRole("option", { name: scenario.query === "NACHA" ? /ACH Payment Instructions/ : /Customer Credit Transfer Initiation/ }).click();
-  await page.getByLabel("Version", { exact: true }).selectOption(scenario.version);
+  await page.getByRole("combobox", { name: "File format" }).fill("NACHA");
+  await page.getByRole("option", { name: /ACH Payment Instructions/ }).click();
+  await page.getByLabel("Version", { exact: true }).selectOption("origination-expanded-public-2026-r2");
   await page.locator("#format-continue").click();
-  const fixture = readFileSync(resolve(`demo-files/mixed-findings/${scenario.file}`));
-  const source = scenario.query === "NACHA" ? fixture : Buffer.from(fixture.toString("utf8").replaceAll("pain.001.001.09", "pain.001.001.03"));
-  await page.locator("#file-input").setInputFiles({name: scenario.file, mimeType: "text/plain", buffer: source});
+  const source = readFileSync(resolve("demo-files/mixed-findings/nacha-r2-fail-with-warnings.ach"));
+  await page.locator("#file-input").setInputFiles({name: "nacha-r2-fail-with-warnings.ach", mimeType: "text/plain", buffer: source});
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("FAIL");
   await expect(page.locator("#error-count")).toHaveText("1");

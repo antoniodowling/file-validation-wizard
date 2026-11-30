@@ -12,7 +12,7 @@ it.each(FORMAT_PACKS.filter(p => p.parserKind === "ISO_XML"))("retains performed
   for (const ruleId of ["iso.safe-declarations", "iso.well-formed", "iso.document-root"]) {
     expect(run.checks?.find(c => c.ruleId === ruleId)?.state).toBe("passed");
   }
-  for (const ruleId of ["iso.message-container", "iso.group-header", "iso.transaction-count-type", "demo.xml-declaration"]) {
+  for (const ruleId of ["iso.message-container", "iso.group-header", "iso.transaction-count-type", ...(pack.id === "pain-001-03" ? ["iso.creation-date-time"] : ["demo.xml-declaration"])]) {
     expect(run.checks?.find(c => c.ruleId === ruleId)?.state).toBe("not-evaluated");
   }
   expect(JSON.parse(validationRunToJson(run)).checks).toEqual(run.checks);

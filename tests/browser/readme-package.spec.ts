@@ -4,13 +4,6 @@ import { resolve } from "node:path";
 
 const packageFile = (name: string): string => resolve(process.cwd(), "readme-package", name);
 const demoFile = (name: string): string => resolve(process.cwd(), "demo-files", name);
-const v3Sample = (name: string) => ({
-  name: "v3-synthetic.xml",
-  mimeType: "application/xml",
-  buffer: Buffer.from(readFileSync(demoFile(name), "utf8").replaceAll("pain.001.001.09", "pain.001.001.03")),
-});
-
-
 test("self-contained ReadMe package mounts on demand and validates locally", async ({ page }) => {
   await page.setContent("<main><p>Existing ReadMe page content</p></main>");
   await page.addStyleTag({ path: packageFile("custom-css.css") });
@@ -31,11 +24,11 @@ test("self-contained ReadMe package mounts on demand and validates locally", asy
   await page.getByRole("option", { name: /pain\.001\.001\.03/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.locator("#file-input").setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
+  await page.locator("#file-input").setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await page.getByRole("button", { name: "Validate file" }).click();
 
   await expect(page.locator("#results-title")).toHaveText("PASS");
-  await expect(page.locator("#finding-rows tr")).toHaveCount(11);
+  await expect(page.locator("#finding-rows tr")).toHaveCount(21);
   await expect(page.getByText("Existing ReadMe page content")).toBeVisible();
 });
 
@@ -91,7 +84,7 @@ test("modal validates, exports, traps focus, and clears file state on close and 
   await expect(dialog.getByRole("button", { name: "Close validator" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
-  await dialog.locator('input[type="file"]').setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
+  await dialog.locator('input[type="file"]').setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await dialog.getByRole("button", { name: "Validate file" }).click();
   await expect(dialog.locator('[id$="results-title"]')).toHaveText("PASS");
   const download = page.waitForEvent("download");
@@ -104,7 +97,7 @@ test("modal validates, exports, traps focus, and clears file state on close and 
   await page.locator("#launch").click();
   await expect(dialog.getByRole("button", { name: "Validate file" })).toBeDisabled();
   await expect(dialog.locator('input[type="file"]')).toHaveValue("");
-  await dialog.locator('input[type="file"]').setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
+  await dialog.locator('input[type="file"]').setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await page.evaluate(() => {
     const original = Worker.prototype.terminate;
     Worker.prototype.terminate = function () {
@@ -192,7 +185,7 @@ test("closing during a pending file read prevents later worker creation", async 
   await installPackage(page, '<a href="/page/payment-file-validator#payment-file-validator?format=PAIN.001&version=pain.001.001.03">Open validator</a>');
   await page.getByRole("link", { name: "Open validator" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.locator('input[type="file"]').setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
+  await dialog.locator('input[type="file"]').setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   const workersCreated = await dialog.evaluate(async (element) => {
     const OriginalWorker = window.Worker;
     const originalRead = File.prototype.arrayBuffer;
@@ -256,40 +249,39 @@ test("ReadMe retired NACHA presets cannot lock or advance selection", async ({ p
   }
 });
 
-test("wizard-only results show source lines for errors and warnings without an explorer", async ({ page }) => {
+test("wizard-only results show source lines for exact and contextual errors without an explorer", async ({ page }) => {
   await installPackage(page, `<main><div id="hnb-payment-file-validator" data-payment-file-validator data-format="PAIN.001" data-version="pain.001.001.03"></div></main>`);
-  const source = readFileSync(demoFile("pain.001.001.09-multiple-errors.xml"), "utf8")
-    .replaceAll("pain.001.001.09", "pain.001.001.03")
-    .replaceAll("CstmrCdtTrfInit>", "CstmrCdtTrfInitn>").replaceAll("\n", "\r\n");
+  const source = readFileSync(demoFile("pain.001.001.03-missing-creation-date.xml"), "utf8")
+    .replace("<NbOfTxs>1", "<NbOfTxs>bad").replaceAll("\n", "\r\n");
   await page.locator('input[type="file"]').setInputFiles({ name: "bad.xml", mimeType: "application/xml", buffer: Buffer.from(source) });
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("[data-file-explorer]")).toHaveCount(0);
   await expect(page.getByRole("columnheader", { name: "Line", exact: true })).toBeVisible();
   const countRow = page.locator("#finding-rows tr").filter({ hasText: "Number of transactions" });
   await expect(countRow.locator(".finding-line")).toHaveText("6");
-  const warningRow = page.locator("#finding-rows tr").filter({ hasText: "WARNING" });
-  await expect(warningRow.locator(".finding-line")).toHaveText("1");
+  const contextRow = page.locator("#finding-rows tr").filter({ hasText: "nonempty scalar CreDtTm" });
+  await expect(contextRow.locator(".finding-line")).toHaveText("4–10");
   await expect(countRow.locator(".line-context-number")).toHaveCount(0);
-  const contextNumber = warningRow.locator(".line-context-number");
+  const contextNumber = contextRow.locator(".line-context-number");
   const tooltip = page.getByRole("tooltip");
   await expect(contextNumber).toHaveCSS("text-decoration-style", "dotted");
-  await expect(contextNumber).toHaveAccessibleDescription("XML declaration missing. Expected at the file’s start.");
+  await expect(contextNumber).toHaveAccessibleDescription("Nearby context for this finding.");
   await contextNumber.hover();
-  await expect(tooltip).toHaveText("XML declaration missing. Expected at the file’s start.");
+  await expect(tooltip).toHaveText("Nearby context for this finding.");
   await tooltip.hover();
   await expect(tooltip).toBeVisible();
   await page.mouse.move(0, 0);
   await expect(tooltip).toBeHidden();
   await contextNumber.focus();
   await expect(tooltip).toBeVisible();
-  await expect(contextNumber).toHaveAccessibleDescription("XML declaration missing. Expected at the file’s start.");
+  await expect(contextNumber).toHaveAccessibleDescription("Nearby context for this finding.");
   await contextNumber.press("Escape");
   await expect(tooltip).toBeHidden();
   await page.getByRole("button", { name: "Back to file" }).click();
-  await page.locator('input[type="file"]').setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
+  await page.locator('input[type="file"]').setInputFiles(demoFile("pain.001.001.03-pass.xml"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(page.locator("#results-title")).toHaveText("PASS");
-  await expect(page.locator(".finding-line")).toHaveText(Array(11).fill("—"));
+  await expect(page.locator(".finding-line")).toHaveText(Array(21).fill("—"));
 });
 
 

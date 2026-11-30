@@ -15,5 +15,5 @@ it("preserves baseline JSON and CSV for every profile's synthetic samples", () =
       }
     }
   }
-  expect(hash.digest("hex")).toMatchInlineSnapshot(`"e5445852e2495b2c7a0a30bcf4f723045a18605ca26596ff933154540b204cf9"`);
+  expect(hash.digest("hex")).toMatchInlineSnapshot(`"a868edb8cff1afbe433f60d05384f8176dc919e1b23ec07354aa1a52faf9deae"`);
 });
