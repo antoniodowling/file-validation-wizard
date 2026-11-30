@@ -225,7 +225,7 @@ export class FileExplorerController {
     const outcome = this.q<HTMLElement>("[data-detail-outcome]");
     outcome.className = `severity ${finding.outcome.toLowerCase()}`;
     outcome.textContent = finding.outcome;
-    this.q<HTMLElement>("[data-detail-rule], [data-detail-confidence]").textContent = finding.ruleId;
+    this.q<HTMLElement>("[data-detail-rule]").textContent = finding.ruleId.startsWith("demo.") ? finding.field : finding.ruleId;
     this.q<HTMLElement>("[data-detail-field]").textContent = finding.field;
     this.q<HTMLElement>("[data-detail-locator]").textContent = finding.locator;
     this.q<HTMLElement>("[data-detail-message]").textContent = finding.message;

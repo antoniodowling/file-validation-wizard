@@ -2,15 +2,8 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
 const families = [
-  { query: "pain.001", name: /pain\.001/i, slug: "iso-pain001", versions: ["pain.001.001.03", "pain.001.001.09", "pain.001.001.13"] },
-  { query: "pain.008", name: /pain\.008/i, slug: "iso-pain008", versions: ["pain.008.001.02", "pain.008.001.08", "pain.008.001.12"] },
-  { query: "820", name: /820/i, slug: "edi-820", versions: ["004010", "005010", "008030"] },
-  { query: "ACH Payment Instructions", name: /ACH Payment Instructions/i, slug: "nacha", versions: ["origination-expanded-public-2026-r2"] },
-  { query: "ACH Returns", name: /ACH Returns/i, slug: "nacha-returns", versions: ["returns-network-public-2026-r1"] },
-  { query: "Control Totals", name: /ACH Control Totals/i, slug: "ach-control-total-flat-file", versions: ["control-total-public-2026-r1"] },
-  { query: "ACK", name: /ACK/i, slug: "file-received-ack-flat-file", versions: ["pipe-1.0-candidate-r1"] },
-  { query: "CSV Wire", name: /CSV Wire/i, slug: "wires-payments-automation", versions: ["huntington-csv-wire-public-2026-r1"] },
-  { query: "BAI2", name: /BAI2/i, slug: "bai2", versions: ["huntington-bai2-public-2026-r1"] },
+  { query: "pain.001", name: /pain\.001\.001\.03/i, cells: ["ISO 20022", "pain.001.001.03", "Customer Credit Transfer Initiation"], slug: "iso-pain001", versions: ["pain.001.001.03"] },
+  { query: "ACH Payment Instructions", name: /ACH Payment Instructions/i, cells: ["Nacha Operating Rules", "ACH", "ACH Payment Instructions"], slug: "nacha", versions: ["origination-expanded-public-2026-r2"] },
 ];
 
 for (const mount of ["standalone", "ReadMe package"]) {
@@ -23,11 +16,13 @@ for (const mount of ["standalone", "ReadMe package"]) {
     }
     for (const family of families) {
       await page.getByRole("combobox", { name: "File format" }).fill(family.query);
-      await page.getByRole("option", { name: family.name }).click();
+      const option = page.getByRole("option", { name: family.name });
+      await expect(option.locator("span")).toHaveText(family.cells);
+      await option.click();
       for (const version of family.versions) {
         await page.getByLabel("Version", { exact: true }).selectOption(version);
         const helper = page.locator('[id$="format-selection-help"]');
-        await expect(helper.getByRole("link", { name: "General family guide", exact: true })).toHaveAttribute(
+        await expect(helper.getByRole("link", { name: "format family guide", exact: true })).toHaveAttribute(
           "href", `https://developer.huntington.com/enterprisepayments/docs/${family.slug}`,
         );
         await expect(helper).not.toContainText("version applicability unverified");

@@ -1,0 +1,7 @@
+[
+  {
+    "path": "tests/hardening.test.ts",
+    "sha256": "b6181ad6554f4a898b402083eed2e977e0b51c5e43df0636faad6f5f7969e29d",
+    "archivedPath": "tests/fixtures/archived-hardening-integrated-4.0.0.ts.txt"
+  }
+]

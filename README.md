@@ -1,16 +1,10 @@
 # File Format Validation Wizard
 
-A browser-local demo for exploring and validating payment-file formats. The wizard includes:
+The Wizard offers PAIN.001 V3 (`pain.001.001.03`) and NACHA Origination R2 (`origination-expanded-public-2026-r2`). Files are validated locally. NACHA reconciles its own batch and file controls.
 
-- a focused catalog of PAIN.001, PAIN.008, ASC X12 EDI 820, NACHA origination, ACH Returns, Huntington control totals, File Received ACK, BAI2, and CSV Wire;
-- nine ISO/X12 profiles, with three versions per format;
-- four ACH candidates across four format families, including NACHA Origination for CCD, PPD, CTX, WEB, and TEL;
-- one Huntington-guide BAI2 reporting candidate with multiple groups/accounts, continuations, and exact trailer controls;
-- one Huntington CSV Wire candidate for 54-field domestic USD and 58-field international USD imports within its [declared scope](docs/CSV_WIRE_SOURCE_SCOPE.md); and
-- a read-only file explorer on the dedicated explorer page. Findings link to the source or nearby context; findings without a source location are labeled explicitly.
+Ten profiles are retired from customer selection and worker validation: PAIN.001 .09/.13, PAIN.008 .02/.08/.12, standalone EDI 820 004010/005010/008030, File Received ACK, and BAI2. Three more are deferred: ACH Returns, Huntington Control Total, and CSV Wire. Their definitions, fixtures, and historical coverage remain available. NACHA R2 retains shared CTX X12 remittance parsing. See [retirement tracking #65](https://github.com/antoniodowling/file-validation-wizard/issues/65).
 
-Demo results check a limited set of syntax and structure rules. They do not represent Product, SC, or FT approval and do not guarantee bank acceptance or payment readiness.
-
+Existing rule results are limited to their declared candidate/DEMO checks and cannot establish Product, SC or FT approval, bank acceptance or payment readiness.
 ## Developer handoff
 
 Start with [the developer guide](docs/DEVELOPER_HANDOFF.md). For copy/paste installation, use [readme-package/INSTALLATION.md](readme-package/INSTALLATION.md). This repository contains a demo, not an approved production validator.
@@ -49,44 +43,26 @@ Most files in `demo-files/` are regression fixtures for automated tests. Start w
 
 Generated fixtures use synthetic data. The BAI2 kit also preserves the public guide’s illustrative sample separately; it is not customer data or independently accepted bank conformance evidence. PASS means that the file passes the selected profile's implemented checks. These files are not approved payment instructions.
 
-### Starter demos
+### Current manual examples
 
-Select the format and version shown, upload a linked file, and press **Validate**. Start with the three PAIN.001 files to compare PASS, PASS WITH WARNINGS, and FAIL, then try the examples for the ACH family you are working on.
+The public catalog offers only the profiles below. Historical fixture kits remain in the repository, but must not be presented as customer-selectable options.
 
-| Select format | Select version / profile | Files and expected results | Advisory checks currently implemented |
+| Select format | Select version | Synthetic files | Scope |
 | --- | --- | --- | --- |
-| PAIN.001 | pain.001.001.09 | [PASS](demo-files/pain.001.001.09-pass.xml), [PASS WITH WARNINGS](demo-files/pain.001.001.09-pass-with-warnings.xml), [FAIL](demo-files/pain.001.001.09-fail.xml), [FAIL with warning + error](demo-files/mixed-findings/pain.001.001.09-fail-with-warnings.xml) | Missing XML declaration |
-| 820 (ASC X12) | 005010 | [PASS](demo-files/hnb-validator-stress-files/11-edi-820-005010-baseline-pass.edi), the small baseline from the stress kit | None implemented |
-| NACHA | NACHA Origination | [PASS](demo-files/ach-candidates/origination-healthcare-pass.ach), [PASS WITH WARNINGS](demo-files/nacha-expanded/effective-weekend-warning.ach), [FAIL](demo-files/ach-candidates/origination-healthcare-missing-fail.ach), [FAIL with warning + error](demo-files/mixed-findings/nacha-r2-fail-with-warnings.ach) | Weekend effective date; populated operator settlement date |
-| ACH Returns | General network returns — public-source candidate (2026 r1) | [PASS](demo-files/ach-candidates/returns-ccd-pass.ach), [FAIL](demo-files/ach-candidates/returns-trace-fail.ach) | None implemented |
-| ACH Control Totals | 58-column standalone candidate (2026 r1) | [PASS](demo-files/ach-candidates/totals-pass.txt), [FAIL](demo-files/ach-candidates/totals-date-fail.txt) | None implemented |
-| File Received ACK | Single pipe-delimited scenario — candidate (1.0 r1) | [PASS](demo-files/ach-candidates/ack-received-pass.txt), [FAIL](demo-files/ach-candidates/ack-date-fail.txt) | None for ACK syntax; see disposition note below |
-| BAI2 | Huntington public-guide candidate (BAI2 2026 r1) | [PASS](demo-files/bai2/balances-pass.bai2), [FAIL](demo-files/bai2/account-total-fail.bai2), [UNSUPPORTED](demo-files/bai2/funds-unsupported.bai2) | None implemented |
-| CSV Wire | Huntington CSV Wire — USD candidate (2026 r1) | [Domestic PASS](demo-files/csv-wire/domestic-pass.csv), [International USD PASS](demo-files/csv-wire/international-usd-pass.csv), [FAIL](demo-files/csv-wire/amount-fail.csv), [UNSUPPORTED](demo-files/csv-wire/cad-unsupported.csv) | None implemented |
+| PAIN.001 | `pain.001.001.03` (V3) | [Download the synthetic V3 sample](demo-files/pain.001.001.03-pass.xml) | Shared XML parser, limited structural rules |
+| NACHA | `origination-expanded-public-2026-r2` | [PASS](demo-files/ach-candidates/origination-healthcare-pass.ach), [PASS WITH WARNINGS](demo-files/nacha-expanded/effective-weekend-warning.ach), [FAIL](demo-files/ach-candidates/origination-healthcare-missing-fail.ach), [FAIL with warning + error](demo-files/mixed-findings/nacha-r2-fail-with-warnings.ach) | 52 checks including CTX remittance and declared healthcare |
 
-The PAIN.001 warning example omits the recommended XML declaration. Its FAIL example has a namespace mismatch, which stops validation before structural checks run. Use these examples to inspect finding locations and CSV exports as well as the result summary.
-
-The NACHA warning example has a weekend effective entry date and is also valid under the selected r2 profile, although it is stored in the retained r1 fixture kit. It produces PASS WITH WARNINGS with no errors; it does not exercise the healthcare-specific checks.
-
-Each **FAIL with warning + error** example produces one error and one warning together. PAIN.001 combines an empty message ID with a missing XML declaration; NACHA r2 combines missing declared-healthcare addenda with a weekend effective date. The error keeps the overall result FAIL. These are existing profile behaviors; no warning rules were added. See the [mixed-findings kit](demo-files/mixed-findings/README.md) for exact profiles and provenance.
-
-“None implemented” means the current profile has no advisory warning rules; it does not mean warnings could never apply to that format. PASS WITH WARNINGS requires an implemented advisory rule to fire without an error. Any error makes the overall result FAIL, even if warnings are also present. PAIN.008 has the same missing-XML-declaration advisory as PAIN.001; its wiring samples are described below.
-
-For ACK, format validity and reported disposition are separate. [ack-rejected-pass.txt](demo-files/ach-candidates/ack-rejected-pass.txt) passes format checks while reporting REJECTED for the original file. Likewise, a bank-reported WARNING inside an ACK does not itself create a validator warning or change its syntax verdict.
-
-PAIN.008 and the other ISO/X12 versions have synthetic wiring samples in [src/samples.ts](src/samples.ts), exercised by unit tests. There is no separate PAIN.008 upload kit; the starter table covers the checked-in upload examples available here.
-
-CSV Wire requires every field, including empty fields, to be quoted. Its candidate excludes non-USD scheduling, IBAN and ambiguous intermediary SWIFT layouts; an unsupported file receives no verdict. See [source and scope](docs/CSV_WIRE_SOURCE_SCOPE.md) for guide conflicts and candidate decisions.
+Each **FAIL with warning + error** retains both findings, with the overall result FAIL. No candidate implies complete Nacha Rules conformance, real payment-purpose verification or Huntington production acceptance. An archived PAIN.001.001.09 mixed-findings case exists for direct historical regression, not current customer demonstration.
 
 ### Regression fixtures
 
-Each kit covers valid inputs, specific errors, warnings, or unsupported cases. Each manifest records expected results, SHA-256 checksums and profile or rule expectations; the existing XML/ACH/stress kits also record byte counts. Use the profile named in the kit when comparing results.
+Each kit covers valid inputs, specific errors, warnings, or unsupported cases. Each manifest records expected results, SHA-256 checksums and profile or rule expectations; the existing XML/ACH/stress kits also record byte counts. Use the profile named in the kit only for direct historical regression; retired formats cannot be selected in the current wizard.
 
 | Location | Files | Profile / purpose |
 | --- | ---: | --- |
 | XML files directly in `demo-files/` | 6 | PAIN.001.001.09 result presentation, malformed XML, and prerequisite handling; hashes are recorded in [synthetic provenance](tests/fixtures/synthetic-provenance.json) |
 | [nacha/](demo-files/nacha/README.md) | 69 | Original **Public specification profile (2026 review)**, retained for regression and historical comparisons |
-| [nacha-expanded/](demo-files/nacha-expanded/README.md) | 159 | **Expanded entry types — public-source candidate (2026 r1)**, retained as historical evidence |
+| [nacha-expanded/](demo-files/nacha-expanded/README.md) | 159 | **Expanded entry types — public-source candidate (2026 r1)**, retained alongside r2 |
 | [ach-candidates/](demo-files/ach-candidates/README.md) | 57 | Latest origination r2, ordinary Returns/COR, control totals, and ACK candidates; each manifest entry names its profile |
 | [bai2/](demo-files/bai2/README.md) | 22 | Huntington BAI2 candidate: 21 synthetic fixtures and one preserved public guide sample |
 | [csv-wire/](demo-files/csv-wire/README.md) | 23 | Synthetic domestic/international USD CSV Wire input, failures and unsupported scenarios; separate candidate r1 and manifest |
@@ -97,21 +73,19 @@ The remaining PAIN.001 examples cover:
 - [syntax-error.xml](demo-files/pain.001.001.09-syntax-error.xml): the correct namespace with an unclosed `PmtInf` element, producing FAIL with parser-position navigation.
 - [multiple-errors.xml](demo-files/pain.001.001.09-multiple-errors.xml) and [multiple-errors-resolved.xml](demo-files/pain.001.001.09-multiple-errors-resolved.xml): a broken message container and its corrected companion. The broken file also has a blank message ID and nonnumeric transaction count, but reports only the container error until that prerequisite is valid. Descendant checks and the dependent declaration advisory are skipped. The corrected companion passes the current DEMO checks; the original preserves earlier report history.
 
-Keep archived profile reports and their fixtures. Malformed inputs, fixed-width spaces, line endings, and historical expectations are intentional; do not normalize them. The kit READMEs describe generation and comparison procedures.
+Keep all profile revisions and their fixtures. Malformed inputs, fixed-width spaces, line endings, and historical expectations are intentional; do not normalize them. The kit READMEs describe generation and comparison procedures.
 
 ### Stress files
 
-The [14-file stress kit](demo-files/hnb-validator-stress-files/README.md) covers XML and EDI baselines, malformed encoding, byte limits, parser budgets, and incomplete runs. Its README lists the required profile and expected behavior for every file. Use it when checking processing safeguards; begin with the small baselines and follow the kit's instructions before running adversarial cases.
+The [14-file stress kit](demo-files/hnb-validator-stress-files/README.md) covers XML and EDI baselines, malformed encoding, byte limits, parser budgets, and incomplete runs. Its README lists the required profile and expected behavior for every file. It remains an immutable historical regression kit for direct archived-parser and resource-boundary tests, not a set of current selectable wizard profiles.
 
 ## Catalog and validation profiles
 
-The display catalog is defined in `src/format-catalog.ts`; executable parsers and rules are registered in `src/format-packs.ts`. The nine ISO/X12 profiles are `DEMO`. The four ACH profiles are `CANDIDATE` revisions based on public specifications and declared scenarios. None is an approved production pack or a complete 2026 Operating Rules implementation.
+The Wizard offers PAIN.001 V3 (`pain.001.001.03`) and NACHA Origination R2 (`origination-expanded-public-2026-r2`). ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests.
 
-NACHA Origination uses the consolidated R2 public-source candidate for CCD, PPD, CTX, WEB, and TEL. It supports monetary, prenote, zero-dollar remittance, and qualified reversal entries, including mixed batches. It accepts balanced and unbalanced files when controls reconcile, with LF, CRLF, CR, or concatenated 94-character framing. The original and R1 profiles are retired. See [R2 scope](docs/ACH_ORIGINATION_R2.md) and [archived coverage](docs/coverage/nacha-retired-report-schema-4.0.0.json).
+The ten retired profiles are PAIN.001 .09 and .13, PAIN.008 .02, .08 and .12, standalone EDI 820 004010, 005010 and 008030, File Received ACK, and BAI2. NACHA R2 retains its 52 checks and shared X12 remittance parsing. [R2 scope](docs/ACH_ORIGINATION_R2.md)
 
-The other ACH candidates cover [ordinary network Returns/COR](docs/ACH_RETURNS_CANDIDATE.md), [Huntington standalone control totals](docs/HUNTINGTON_CONTROL_TOTAL_CANDIDATE.md), and [Huntington single-scenario ACK](docs/HUNTINGTON_ACK_CANDIDATE.md). Their supported checks and exclusions are recorded in [version-bound coverage](docs/coverage/ach-candidates-1.0.0.json). These candidates export schema 4. ACK exports record reported disposition separately from the validation verdict.
-
-BAI2 offers the **Huntington public-guide candidate (BAI2 2026 r1)**. It checks the declared line-based USD reporting scenario, continuations, hierarchy, fields and trailer controls, with schema-4 exports. Funds availability layouts and other unqualified scenarios receive no verdict. See [source scope and assumptions](docs/BAI2_SOURCE_SCOPE.md) and [fixtures](demo-files/bai2/README.md).
+[Current executable coverage](docs/coverage/active-profiles.json) is separate from the [immutable published 15-profile schema-4 evidence](docs/coverage/report-schema-4.0.0.json). `npm run export:coverage` regenerates **only** the active artifact, not the published historical report. Existing historical fixtures, versions, SHA-256 checks and report interpretation remain preserved.
 
 To enable a production pack, provide its exact version identifiers, approved guide URL, approved rules and fixtures, and Product/SC/FT sign-offs. The registry fails closed when any of those production release gates are missing.
 

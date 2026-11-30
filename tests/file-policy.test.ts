@@ -12,7 +12,7 @@ describe("file selection policy", () => {
   it("rejects multiple, unsupported, extensionless, and oversized candidates", () => {
     expect(fileSelectionError([], [".xml"])).toMatch(/exactly one/);
     expect(fileSelectionError([{ name: "one.xml", size: 1 }, { name: "two.xml", size: 1 }], [".xml"])).toMatch(/exactly one/);
-    expect(fileSelectionError([{ name: "one.pdf", size: 1 }], [".xml"])).toMatch(/Choose XML/);
+    expect(fileSelectionError([{ name: "one.pdf", size: 1 }], [".xml"])).toMatch(/Choose \.xml/);
     expect(fileSelectionError([{ name: "README", size: 1 }], [".xml"])).toMatch(/Unsupported/);
     expect(fileSelectionError([{ name: "one.xml", size: MAX_FILE_BYTES + 1 }], [".xml"])).toMatch(/25 MB/);
   });

@@ -1,6 +1,9 @@
 # Current report contract: schema 4 (issue #51)
 
-All 15 selectable profiles emit schema 4. [Current coverage](report-schema-4.0.0.json) freezes their coverage, exclusions and revisions. Regenerate it with `npm run export:coverage`. The two retired NACHA Origination profiles remain in the [archived schema-4 snapshot](nacha-retired-report-schema-4.0.0.json), captured from commit `181dd49a67b564f6b8a3468f519370b65ab5892b`. Other historical snapshots below are immutable. The consolidated R2 profile retains ruleset revision `nacha-origination-public-2026-r2.2` and its existing export schema.
+When verifying the integrated 4.0.0 synthetic evidence, use the [relocation table](../../tests/fixtures/synthetic-provenance-integrated-4.0.0-relocations.json) to resolve a published path and SHA-256 pair to its archived bytes. All other paths resolve directly.
+
+
+[Active coverage](active-profiles.json) lists PAIN.001 V3 and NACHA R2. Regenerate it with `npm run export:coverage`. Preserve the [15-profile baseline](report-schema-4.0.0.json) and the [two previously retired NACHA coverage records](nacha-retired-report-schema-4.0.0.json) when interpreting historical reports.
 
 Rule-level evidence now distinguishes complete success from partial execution. Precedence is observed failure, applicable/unknown skipped scope, observed complete success, then proven non-applicability. Existing states remain `failed`, `not-evaluated`, `passed`, and `not-applicable`. A `reason` records incomplete prerequisites; failures retain their state and finding ordinals even if another scope was skipped. Actual evaluated PASS occurrences remain in results and exports, but cannot establish aggregate PASS when a row, entry or batch was skipped. Completeness metadata is bounded by rule count, not input record count. It does not claim an exact applicability denominator. File-level prerequisite failures remain FAIL.
 

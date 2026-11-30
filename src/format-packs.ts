@@ -90,8 +90,10 @@ const ediPack = (version: "004010" | "005010" | "008030"): FormatPack =>
     rules: Object.freeze([nonEmptyRule]),
   });
 
+const pain001V3 = isoPack("pain-001-03", "PAIN.001", "pain.001.001.03", "CstmrCdtTrfInitn");
+
 const LEGACY_FORMAT_PACKS: readonly FormatPack[] = Object.freeze([
-  isoPack("pain-001-03", "PAIN.001", "pain.001.001.03", "CstmrCdtTrfInitn"),
+  pain001V3,
   isoPack("pain-001-09", "PAIN.001", "pain.001.001.09", "CstmrCdtTrfInitn"),
   isoPack("pain-001-13", "PAIN.001", "pain.001.001.13", "CstmrCdtTrfInitn"),
   isoPack("pain-008-02", "PAIN.008", "pain.008.001.02", "CstmrDrctDbtInitn"),
@@ -154,7 +156,14 @@ export const CSV_WIRE_PACK: FormatPack = Object.freeze({
   label: "CSV Wire — Huntington public-guide candidate",
   extensions: Object.freeze([".csv", ".txt"]),
 });
-export const FORMAT_PACKS: readonly FormatPack[] = Object.freeze([...LEGACY_FORMAT_PACKS, ORIGINATION_R2_PACK, RETURNS_PACK, CONTROL_TOTAL_PACK, ACK_PACK, BAI2_PACK, CSV_WIRE_PACK]);
+export const ALL_FORMAT_PACKS: readonly FormatPack[] = Object.freeze([...LEGACY_FORMAT_PACKS, ORIGINATION_R2_PACK, RETURNS_PACK, CONTROL_TOTAL_PACK, ACK_PACK, BAI2_PACK, CSV_WIRE_PACK]);
+
+// The Wizard and worker resolve requests exclusively through this list.
+export const FORMAT_PACKS: readonly FormatPack[] = Object.freeze([pain001V3, ORIGINATION_R2_PACK]);
+export const HIDDEN_FORMAT_PACKS: readonly FormatPack[] = Object.freeze([RETURNS_PACK, CONTROL_TOTAL_PACK, CSV_WIRE_PACK]);
+export const RETIRED_FORMAT_PACKS = Object.freeze(ALL_FORMAT_PACKS.filter(
+  pack => !FORMAT_PACKS.includes(pack) && !HIDDEN_FORMAT_PACKS.includes(pack),
+));
 
 export function formatPackReleaseErrors(pack: FormatPack): readonly string[] {
   if (!pack.enabled) return [];
