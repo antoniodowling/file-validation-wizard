@@ -8,6 +8,7 @@ import { validateSource } from "../src/validation";
 import { isoPack } from "./helpers";
 import { demoSnapshots as snapshots } from "./current-coverage";
 import fixtures from "./fixtures/synthetic-provenance-integrated-4.0.0.json";
+import relocations from "./fixtures/synthetic-provenance-integrated-4.0.0-relocations.json";
 it("keeps each published versioned coverage snapshot equivalent to runtime", () => {
   expect(FORMAT_PACKS.filter(pack => pack.mode === "DEMO").map(pack => { const { buildRevision, ...snapshot } = provenanceFor(pack); return snapshot; })).toEqual(snapshots);
 });
@@ -25,13 +26,11 @@ it("never passes a sample with promised checks left unevaluated", () => {
   }
 });
 it("pins synthetic evidence and rejects production approval without exact revisions", () => {
+  for (const { path, sha256 } of relocations) {
+    expect(fixtures).toContainEqual(expect.objectContaining({ path, sha256 }));
+  }
   for (const fixture of fixtures) {
-    // This published manifest is immutable. The original hardening test source
-    // has been preserved byte-for-byte in the archival fixture because current
-    // worker tests must use V3 after PAIN.001.001.09 was retired.
-    const historicalPath = fixture.path === "tests/hardening.test.ts"
-      ? "tests/fixtures/archived-hardening-integrated-4.0.0.ts.txt"
-      : fixture.path;
+    const historicalPath = relocations.find(item => item.path === fixture.path && item.sha256 === fixture.sha256)?.archivedPath ?? fixture.path;
     expect(createHash("sha256").update(readFileSync(`${process.cwd()}/${historicalPath}`)).digest("hex")).toBe(fixture.sha256);
   }
   const { releaseEvidence, ...unbound } = isoPack();

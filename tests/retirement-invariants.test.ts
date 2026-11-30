@@ -72,7 +72,8 @@ describe("retirement invariants (#65)", () => {
 
   it("retains PAIN.001 V3 and the ISO parser without enabling .09/.13", () => {
     const v3 = FORMAT_PACKS.find(pack => pack.id === "pain-001-03")!;
-    expect(validateSource("synthetic.xml", syntheticSample(v3, false), v3).overallStatus).toBe("PASS");
+    const sample = readFileSync("demo-files/pain.001.001.03-pass.xml", "utf8");
+    expect(validateSource("sample.xml", sample, v3).overallStatus).toBe("PASS");
     expect(FORMAT_PACKS.filter(pack => pack.parserKind === "ISO_XML")).toHaveLength(1);
   });
 });
