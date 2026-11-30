@@ -28,7 +28,7 @@ test("self-contained ReadMe package mounts on demand and validates locally", asy
   await page.locator("#format-search").focus();
   await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(2);
   await page.locator("#format-search").fill("pain.001");
-  await page.getByRole("option", { name: /pain\.001/i }).click();
+  await page.getByRole("option", { name: /PAIN001\.001\.03/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#file-input").setInputFiles(v3Sample("pain.001.001.09-pass.xml"));
@@ -344,5 +344,5 @@ for (const [format, version] of [
   await page.getByRole("option", { name: /Customer Credit Transfer Initiation/ }).click();
   await page.getByLabel("Version", { exact: true }).selectOption("pain.001.001.03");
   await next.click();
-  await expect(page.getByRole("heading", { name: "Upload your pain.001.001.03 file" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Upload your PAIN001.001.03 file" })).toBeVisible();
 });

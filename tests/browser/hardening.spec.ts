@@ -18,12 +18,12 @@ test("generated pane reflow, sample upload, full source, focus and portable prov
     expect(await list.evaluate(e=>e.scrollWidth <= e.clientWidth)).toBe(true);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
-  await search.fill("pain.001"); await page.getByRole("option", {name:/pain\.001/i}).click();
+  await search.fill("pain.001"); await page.getByRole("option", {name:/PAIN001\.001\.03/i}).click();
   await page.getByLabel("Version",{exact:true}).selectOption("pain.001.001.03");
   await search.fill("MT940");
   await expect(page.getByRole("button",{name:"Continue"})).toBeDisabled();
   await page.getByLabel("Version",{exact:true}).focus();
-  await expect(search).toHaveValue(/pain\.001/);
+  await expect(search).toHaveValue(/PAIN001\.001\.03/);
   await page.getByRole("button",{name:"Continue"}).focus(); await page.keyboard.press("Enter");
   expect(await page.evaluate(()=>document.activeElement?.id.endsWith("step-2-panel"))).toBe(true);
   await expect(page.getByRole("button", { name: /Load (PASS|FAIL) sample/i })).toHaveCount(0);
@@ -74,7 +74,7 @@ test("generated pane reflow, sample upload, full source, focus and portable prov
 
 test("browser measurements: pathological target, repeated runs and DOM release", async ({ page }, info) => {
   await page.goto("/");
-  await page.locator("#format-search").fill("pain.001"); await page.getByRole("option",{name:/pain\.001/i}).click();
+  await page.locator("#format-search").fill("pain.001"); await page.getByRole("option",{name:/PAIN001\.001\.03/i}).click();
   await page.locator("#version-select").selectOption("pain.001.001.03"); await page.getByRole("button",{name:"Continue"}).click();
   const rows: unknown[] = [];
   for (const size of [100, 300_000, 100]) {
@@ -109,7 +109,7 @@ test("browser measurements: pathological target, repeated runs and DOM release",
 test("full-source explorer reaches findings and file end beyond 12000 characters", async ({ page }) => {
   await page.goto("/");
   await page.locator("#format-search").fill("pain.001");
-  await page.getByRole("option", { name: /pain\.001/i }).click();
+  await page.getByRole("option", { name: /PAIN001\.001\.03/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
   await page.getByRole("button", { name: "Continue" }).click();
   const source = failingXmlSample.replace("<Document", `<!--${"source context\n".repeat(2000)}-->\n<Document`);

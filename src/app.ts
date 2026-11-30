@@ -311,8 +311,9 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
   const explorerPreparationDeadlineMs = 10_000;
 
   let activeStep: 1 | 2 | 3 = 1;
-  const presetFormat = FORMAT_CATALOG.find((item) =>
-    [item.id, item.code].some((value) => value.toLowerCase() === options.format?.toLowerCase()));
+  const requestedFormat = options.format?.toLowerCase();
+  const presetId = requestedFormat === "pain.001" ? "pain-001" : requestedFormat;
+  const presetFormat = FORMAT_CATALOG.find((item) => item.id === presetId || item.code.toLowerCase() === presetId);
   const presetVersion = presetFormat?.versions.find((item) => item.id === options.version?.toLowerCase());
   const selectionLocked = Boolean(options.lockSelection && presetVersion?.validationProfileId);
   let selectedFormatId: string | null = presetFormat?.id ?? null;
@@ -566,7 +567,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
     const header = document.createElement("li");
     header.className = "format-list-header";
     header.setAttribute("role", "presentation");
-    for (const label of ["Format", "Code", "Standard"]) {
+    for (const label of ["Standard", "Code", "Format"]) {
       const cell = document.createElement("span");
       cell.textContent = label;
       header.append(cell);
@@ -579,7 +580,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
       option.setAttribute("role", "option");
       option.setAttribute("aria-selected", String(item.id === selectedFormatId));
       if (index === activeOptionIndex) option.classList.add("active");
-      for (const value of [item.standard, item.code, `${item.name} · ${item.status === "CANDIDATE_SUPPORTED" ? "CANDIDATE validator" : item.status === "DEMO_SUPPORTED" ? "DEMO validator" : "Reference only"}`]) {
+      for (const value of [item.standard, item.code, `${item.name} · ${item.status === "CANDIDATE_SUPPORTED" ? "Candidate validator" : item.status === "DEMO_SUPPORTED" ? "Demo validator" : "Reference only"}`]) {
         const cell = document.createElement("span");
         cell.textContent = value;
         option.append(cell);
@@ -635,7 +636,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
     if (!format) {
       helper.hidden = true;
     } else if (!version) {
-      helper.textContent = format.status === "CANDIDATE_SUPPORTED" ? "Candidate validator available. Choose its profile to inspect coverage." : format.status === "DEMO_SUPPORTED" ? "DEMO validator available. Choose an exact version to inspect its limited coverage." : "Reference browsing only — no executable validator is available.";
+      helper.textContent = format.status === "CANDIDATE_SUPPORTED" ? "Choose a version to see what the candidate validator checks." : format.status === "DEMO_SUPPORTED" ? "Choose a version to see what the demo validator checks." : "Reference browsing only — no executable validator is available.";
     } else if (!version.validationProfileId) {
       helper.textContent = `Accepted extensions: ${extensionList(version.extensions)} · Reference only — validation is unavailable in this demo.`;
     } else {
@@ -645,18 +646,18 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
         guideLink.href = guideUrl;
         guideLink.target = "_blank";
         guideLink.rel = "noopener noreferrer";
-        guideLink.textContent = "General family guide";
+        guideLink.textContent = "general family guide";
         const sampleLink = document.createElement("a");
         sampleLink.href = `${guideUrl}#sample-file`;
         sampleLink.target = "_blank";
         sampleLink.rel = "noopener noreferrer";
         sampleLink.textContent = "sample file";
         if (format.id === "nacha") {
-          helper.append("See ", guideLink, ". Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
-          helper.append(" Expanded candidate: monetary, prenote, zero-dollar remittance and reversal entries. CTX X12 syntax is checked; UN/EDIFACT, opt-in XML and WEB/TEL loan combinations remain unavailable pending qualification.");
-          helper.append(" Includes declared healthcare CCD TRN and standardized description checks; actual payment purpose remains unverified.");
-        } else if (format.id.startsWith("huntington") || format.id === "nacha-returns") helper.append("See ", guideLink, ". ");
-        else helper.append("See ", guideLink, " and ", sampleLink);
+          helper.append("See the ", guideLink, ". Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
+          helper.append(" Checks cover monetary entries, prenotes, zero-dollar remittances, reversals, and CTX X12 syntax. UN/EDIFACT, opt-in XML, and WEB/TEL loan combinations are unsupported.");
+          helper.append(" Checks also cover declared healthcare CCD TRN information and standardized descriptions. The validator cannot verify the actual payment purpose.");
+        } else if (format.id.startsWith("huntington") || format.id === "nacha-returns") helper.append("See the ", guideLink, ". ");
+        else helper.append("See the ", guideLink, " and the ", sampleLink, ".");
         if (format.id === "nacha-returns") helper.append("Standalone network Returns and NOCs candidate. Unqualified specialized variants receive no verdict; original matching is excluded.");
         if (format.id === "huntington-control-totals") helper.append("Standalone 58-column candidate: one record, field syntax and date checks. Companion-file matching is excluded.");
         if (format.id === "huntington-ack") helper.append("Single pipe-delimited ACK 1.0 candidate. Format validity is separate from the reported file or batch disposition.");

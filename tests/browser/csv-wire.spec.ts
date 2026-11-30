@@ -19,7 +19,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`CSV Wire local 
   await page.getByRole("option", { name: /CSV Wire/i }).click();
   await page.getByLabel("Version", { exact: true }).selectOption("huntington-csv-wire-public-2026-r1");
   await expect(selector("format-selection-help")).toContainText("54-field domestic");
-  await expect(page.getByRole("link", { name: "General family guide", exact: true })).toHaveAttribute("href", "https://developer.huntington.com/enterprisepayments/docs/wires-payments-automation");
+  await expect(page.getByRole("link", { name: "general family guide", exact: true })).toHaveAttribute("href", "https://developer.huntington.com/enterprisepayments/docs/wires-payments-automation");
   await selector("format-continue").click();
   await expect(selector("file-input")).toHaveAttribute("accept", ".csv,.txt");
   for (const file of ["domestic-pass.csv", "international-usd-pass.csv", "quoted-comma-pass.csv"]) {

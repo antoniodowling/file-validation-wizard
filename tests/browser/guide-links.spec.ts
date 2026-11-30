@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 
 const families = [
-  { query: "pain.001", name: /pain\.001/i, slug: "iso-pain001", versions: ["pain.001.001.03"] },
+  { query: "pain.001", name: /PAIN001\.001\.03/i, slug: "iso-pain001", versions: ["pain.001.001.03"] },
   { query: "ACH Payment Instructions", name: /ACH Payment Instructions/i, slug: "nacha", versions: ["origination-expanded-public-2026-r2"] },
 ];
 
@@ -20,7 +20,7 @@ for (const mount of ["standalone", "ReadMe package"]) {
       for (const version of family.versions) {
         await page.getByLabel("Version", { exact: true }).selectOption(version);
         const helper = page.locator('[id$="format-selection-help"]');
-        await expect(helper.getByRole("link", { name: "General family guide", exact: true })).toHaveAttribute(
+        await expect(helper.getByRole("link", { name: "general family guide", exact: true })).toHaveAttribute(
           "href", `https://developer.huntington.com/enterprisepayments/docs/${family.slug}`,
         );
         await expect(helper).not.toContainText("version applicability unverified");

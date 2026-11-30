@@ -3,17 +3,6 @@ import type { FormatCatalogEntry, FormatVersionOption } from "./types";
 const XML_EXTENSIONS = Object.freeze([".xml"]);
 const ACH_EXTENSIONS = Object.freeze([".ach", ".txt"]);
 
-const version = (
-  label: string,
-  extensions: readonly string[],
-  validationProfileId?: string,
-): FormatVersionOption =>
-  Object.freeze(
-    validationProfileId
-      ? { id: label.toLowerCase(), label, extensions, validationProfileId }
-      : { id: label.toLowerCase(), label, extensions },
-  );
-
 const entry = (
   id: string,
   standard: string,
@@ -36,10 +25,10 @@ const entry = (
 // public-source candidate profile, without claiming complete 2026 Rules approval.
 // Only currently supported customer-facing profiles belong here. Retired and deferred profiles are not selectable.
 export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
-  entry("pain-001", "ISO 20022", "pain.001", "Customer Credit Transfer Initiation", [
-    "PAIN.001", "Customer Credit Transfer Initiation", "ISO XML",
+  entry("pain-001", "ISO 20022", "PAIN001.001.03", "Customer Credit Transfer Initiation", [
+    "PAIN.001", "pain.001.001.03", "Customer Credit Transfer Initiation", "ISO XML",
   ], [
-    version("pain.001.001.03", XML_EXTENSIONS, "pain-001-03"),
+    Object.freeze({ id: "pain.001.001.03", label: "PAIN001.001.03", extensions: XML_EXTENSIONS, validationProfileId: "pain-001-03" }),
   ]),
   entry("nacha", "Nacha ACH", "NACHA", "ACH Payment Instructions", [
     "ACH", "CCD", "CCD+", "PPD", "PPD+", "CTX", "WEB", "TEL",

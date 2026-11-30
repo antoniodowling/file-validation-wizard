@@ -11,7 +11,7 @@ import { FORMAT_PACKS } from "../src/format-packs";
 describe("focused customer format catalog", () => {
   it("lists only executable retained families; excludes retired and hidden candidates", () => {
     expect(FORMAT_CATALOG.map(item => item.id)).toEqual(["pain-001", "nacha"]);
-    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["pain.001", "NACHA"]);
+    expect(FORMAT_CATALOG.map(item => item.code)).toEqual(["PAIN001.001.03", "NACHA"]);
     expect(FORMAT_CATALOG.filter(item => item.status === "DEMO_SUPPORTED")).toHaveLength(1);
     expect(FORMAT_CATALOG.filter(item => item.status === "CANDIDATE_SUPPORTED")).toHaveLength(1);
     for (const hiddenOrRetired of ["huntington-control-totals", "pain-008", "x12-820", "nacha-returns", "huntington-ack", "bai2", "csv-wire"]) {
@@ -52,7 +52,7 @@ describe("focused customer format catalog", () => {
   });
 
   it("searches exact supported codes, names, and aliases case-insensitively", () => {
-    expect(searchFormatCatalog("credit transfer").map(item => item.code)).toContain("pain.001");
+    expect(searchFormatCatalog("credit transfer").map(item => item.code)).toContain("PAIN001.001.03");
     expect(searchFormatCatalog("SWIFT MT")).toEqual([]);
     expect(searchFormatCatalog("nacha ccd").map(item => item.code)).toEqual(["NACHA"]);
     expect(searchFormatCatalog("x12 823")).toEqual([]);

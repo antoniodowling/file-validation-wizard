@@ -299,7 +299,7 @@ it("disables Continue while search text disagrees and restores abandoned selecti
   expect(q<HTMLButtonElement>("#format-continue").disabled).toBe(true);
   search.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   vi.advanceTimersByTime(1);
-  expect(search.value).toContain("pain.001");
+  expect(search.value).toContain("PAIN001.001.03");
   expect(q<HTMLButtonElement>("#format-continue").disabled).toBe(false);
 });
 

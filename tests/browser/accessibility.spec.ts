@@ -25,7 +25,7 @@ const v3Fixture = (fixture: string) => ({
 async function uploadStep(page: Page): Promise<void> {
   await page.goto("/");
   await page.locator("#format-search").fill("pain.001");
-  await page.getByRole("option", { name: /pain\.001/i }).click();
+  await page.getByRole("option", { name: /PAIN001\.001\.03/i }).click();
   await page.locator("#version-select").selectOption("pain.001.001.03");
   await page.getByRole("button", { name: "Continue" }).click();
 }
