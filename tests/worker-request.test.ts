@@ -3,39 +3,40 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_DECODED_UNITS } from "../src/resource-policy";
 import { MAX_FILE_BYTES, type WorkerRequest } from "../src/types";
-import { ORIGINATION_R2_PACK, RETIRED_FORMAT_PACKS, HIDDEN_FORMAT_PACKS } from "../src/format-packs";
+import { findEnabledFormatPack, ORIGINATION_R2_PACK, RETIRED_FORMAT_PACKS, HIDDEN_FORMAT_PACKS } from "../src/format-packs";
 import { validateWorkerRequest } from "../src/worker-request";
 import { validateSource } from "../src/validation";
+import { validateWithParser } from "../src/validation-engine";
 import { validPain001 } from "./helpers";
 
-vi.mock("../src/validation", async (original) => {
-  const actual = await original<typeof import("../src/validation")>();
-  return { ...actual, validateSource: vi.fn(actual.validateSource) };
+vi.mock("../src/validation-engine", async (original) => {
+  const actual = await original<typeof import("../src/validation-engine")>();
+  return { ...actual, validateWithParser: vi.fn(actual.validateWithParser) };
 });
 const request = (bytes: ArrayBuffer, packId = "pain-001-03"): WorkerRequest =>
   ({ type: "validate", packId, fileName: "test.xml", bytes });
 const encoded = (source: string): ArrayBuffer => new TextEncoder().encode(source).buffer;
 
-beforeEach(() => { vi.mocked(validateSource).mockClear(); });
+beforeEach(() => { vi.mocked(validateWithParser).mockClear(); });
 
 describe("worker input and failure boundaries", () => {
   it("rejects oversized bytes before decoding, profile lookup, or parsing", () => {
     expect(validateWorkerRequest(request(new ArrayBuffer(MAX_FILE_BYTES + 1), "missing")))
       .toEqual({ type: "error", code: "FILE_TOO_LARGE" });
-    expect(validateSource).not.toHaveBeenCalled();
+    expect(validateWithParser).not.toHaveBeenCalled();
   });
   it("permits the exact byte limit through the size gate", () => {
     const source = validPain001.replace("pain.001.001.99", "pain.001.001.03");
     const response = validateWorkerRequest(request(encoded(source.padEnd(MAX_FILE_BYTES, " "))));
     expect(response).toEqual({ type: "error", code: "RESOURCE_LIMIT" });
-    expect(validateSource).toHaveBeenCalledOnce();
+    expect(validateWithParser).toHaveBeenCalledOnce();
   });
   it("distinguishes an unavailable profile and invalid UTF-8", () => {
     expect(validateWorkerRequest(request(encoded("test"), "missing")))
       .toEqual({ type: "error", code: "PROFILE_UNAVAILABLE" });
     expect(validateWorkerRequest(request(new Uint8Array([0xc3, 0x28]).buffer)))
       .toEqual({ type: "error", code: "INVALID_ENCODING" });
-    expect(validateSource).not.toHaveBeenCalled();
+    expect(validateWithParser).not.toHaveBeenCalled();
   });
   it("rejects all retired and hidden profile IDs before validation or decoding", () => {
     const unavailable = [...RETIRED_FORMAT_PACKS, ...HIDDEN_FORMAT_PACKS];
@@ -44,7 +45,7 @@ describe("worker input and failure boundaries", () => {
       expect(validateWorkerRequest(request(encoded("synthetic"), pack.id)), pack.id)
         .toEqual({ type: "error", code: "PROFILE_UNAVAILABLE" });
     }
-    expect(validateSource).not.toHaveBeenCalled();
+    expect(validateWithParser).not.toHaveBeenCalled();
   });
   it("keeps malformed XML as a completed FAIL, not an engine failure", () => {
     const response = validateWorkerRequest(request(encoded("<Document>")));
@@ -63,10 +64,11 @@ describe("worker input and failure boundaries", () => {
       expect(response.source).toBe(body);
       expect(response.snapshotId).toBe(7);
       expect(response.explorerPending).toBe(true);
+      expect(response.run).toEqual(validateSource("test.xml", body, findEnabledFormatPack("pain-001-03")!));
     }
   });
   it("categorizes engine exceptions without forwarding potentially sensitive text", () => {
-    vi.mocked(validateSource).mockImplementationOnce(() => { throw new Error("PRIVATE-FILE-CONTENT"); });
+    vi.mocked(validateWithParser).mockImplementationOnce(() => { throw new Error("PRIVATE-FILE-CONTENT"); });
     expect(validateWorkerRequest(request(encoded("test"))))
       .toEqual({ type: "error", code: "ENGINE_ERROR" });
   });
@@ -74,7 +76,7 @@ describe("worker input and failure boundaries", () => {
     "rejects the retired NACHA profile %s before validation",
     packId => {
       expect(validateWorkerRequest(request(encoded("test"), packId))).toEqual({ type: "error", code: "PROFILE_UNAVAILABLE" });
-      expect(validateSource).not.toHaveBeenCalled();
+      expect(validateWithParser).not.toHaveBeenCalled();
       expect(() => validateSource("test.ach", "test", { ...ORIGINATION_R2_PACK, id: packId }))
         .toThrow("The selected validation profile is not available.");
     },
@@ -86,6 +88,7 @@ describe("worker input and failure boundaries", () => {
     if (response.type === "complete") {
       expect(response.run.overallStatus).toBe("PASS");
       expect(response.source).toBe(source);
+      expect(response.run).toEqual(validateSource("mixed.ach", source, ORIGINATION_R2_PACK));
     }
     const withBom = validateWorkerRequest(request(encoded("\uFEFF" + source), "nacha-origination-expanded-public-2026-r2"));
     expect(withBom.type).toBe("complete");
