@@ -1,22 +1,28 @@
-import { ResourceLimitError } from "./resource-policy";
+import { activeProvenanceFor } from "./coverage-report";
 import { findEnabledFormatPack } from "./format-packs";
+import { parseIso } from "./parsers/iso";
+import { parseNacha } from "./parsers/nacha";
+import { ResourceLimitError } from "./resource-policy";
 import { MAX_FILE_BYTES, type WorkerRequest, type WorkerResponse } from "./types";
-import { validateSource } from "./validation";
+import { validateWithParser } from "./validation-engine";
 
 export function validateWorkerRequest(request: WorkerRequest): WorkerResponse {
   // Check before decoding or parsing, independently of the file-picker policy.
   if (request.bytes.byteLength > MAX_FILE_BYTES) return { type: "error", code: "FILE_TOO_LARGE" };
   const pack = findEnabledFormatPack(request.packId);
-  if (!pack) return { type: "error", code: "PROFILE_UNAVAILABLE" };
+  if (!pack || (pack.parserKind !== "ISO_XML" && pack.parserKind !== "NACHA_FIXED")) {
+    return { type: "error", code: "PROFILE_UNAVAILABLE" };
+  }
+  const parse = pack.parserKind === "ISO_XML" ? parseIso : parseNacha;
 
   let source: string;
   try {
-    source = new TextDecoder("utf-8", { fatal: true, ignoreBOM: !["ISO_XML", "EDI_X12"].includes(pack.parserKind) }).decode(request.bytes);
+    source = new TextDecoder("utf-8", { fatal: true, ignoreBOM: pack.parserKind !== "ISO_XML" }).decode(request.bytes);
   } catch {
     return { type: "error", code: "INVALID_ENCODING" };
   }
   try {
-    const run = validateSource(request.fileName, source, pack);
+    const run = validateWithParser(request.fileName, source, pack, parse, activeProvenanceFor);
     return request.includeExplorer || request.includeFindingLines
       ? {
           type: "complete",
