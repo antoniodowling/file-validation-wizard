@@ -37,6 +37,8 @@ Use Node.js 22.12 or newer (`nvm use` selects the version in `.nvmrc`).
 
 Before running browser tests, install Chromium, Firefox, and WebKit with `npx playwright install`. On Linux, use `npx playwright install --with-deps` if system dependencies are missing. With `CI_MODE=lean`, the required Fast CI check classifies the complete change, checks whitespace, and builds source changes; selected synthetic fixture and CI-control changes also run their relevant checks. Documentation-only changes skip dependency installation and the build. The manually dispatched **Validate handoff** workflow retains core checks, generated-package drift detection, and all three browser projects; run it before release or handoff. A fast merge is not release qualification. Run the drift check after regeneration and committing any generated changes.
 
+To check the retained format exports independently, run `npm test -- tests/retirement-baseline.test.ts` with the locked dependencies. The suite pins the November 30, 2026 UTC fixture date and reports JSON and CSV drift by profile and sample. Compare the named scenario before refreshing any export evidence.
+
 ## Demo and test files
 
 Most files in `demo-files/` are regression fixtures for automated tests. Start with the examples below for a manual walkthrough. They link to existing fixtures; the larger kits remain in their original locations.
