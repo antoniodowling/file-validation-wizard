@@ -84,3 +84,14 @@ it("preserves healthcare occurrences while marking unknown prerequisites incompl
     expect(output.notApplicable).not.toContain(`nacha.${id}`);
   }
 });
+
+it.each([
+  { sec: "PPD", codes: ["27", "22"], expected: "PASS" },
+  { sec: "PPD", codes: ["22", "27"], expected: "PASS" },
+  { sec: "PPD", codes: ["27"], expected: "ERROR" },
+  { sec: "CCD", codes: ["22", "27"], expected: "ERROR" },
+])("evaluates PAYROLL for $sec and $codes", ({ sec, codes, expected }) => {
+  const rows = buildNacha([{ sec, codes, service: "200" }]);
+  rows[1] = field(rows[1]!, 54, 63, "PAYROLL   ");
+  expect(state(rows.join("\n"), "description-sec")).toBe(expected);
+});
