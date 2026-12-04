@@ -49,7 +49,7 @@ it("preserves corrected ISO provenance while EDI uses its separate current snaps
 it("pins registered NACHA coverage and schema-4 candidate exports with authoritative field locations", () => {
   const { buildRevision, ...snapshot } = provenanceFor(pack);
   expect(snapshot).toEqual(r2Snapshot);
-  const source = readFileSync("demo-files/nacha/routing-check-digit-fail.ach", "utf8");
+  const source = readFileSync("regression-fixtures/nacha/routing-check-digit-fail.ach", "utf8");
   const run = validateSource("synthetic.ach", source, pack);
   const routing = run.results.find(result => result.ruleId === "nacha.routing")!;
   expect(routing.location?.kind).toBe("located");
@@ -67,7 +67,7 @@ it("pins registered NACHA coverage and schema-4 candidate exports with authorita
   expect(csv).toContain('""kind"":""located""');
 });
 it("distinguishes optional absent checks from checks suppressed by malformed prerequisites", () => {
-  const pass = validateSource("synthetic.ach", readFileSync("demo-files/nacha/sparse-no-addenda-pass.ach", "utf8"), pack);
+  const pass = validateSource("synthetic.ach", readFileSync("regression-fixtures/nacha/sparse-no-addenda-pass.ach", "utf8"), pack);
   expect(pass.checks?.find(check => check.ruleId === "nacha.addenda-type")?.state).toBe("not-applicable");
   expect(pass.checks?.find(check => check.ruleId === "nacha.web-credit-originator")?.state).toBe("not-applicable");
   expect(pass.checks?.some(check => check.state === "not-evaluated")).toBe(false);

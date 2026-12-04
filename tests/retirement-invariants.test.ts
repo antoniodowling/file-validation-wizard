@@ -46,7 +46,7 @@ describe("retirement invariants (#65)", () => {
       ["ctx-edifact-unsupported.ach", "UNSUPPORTED", undefined],
     ] as const;
     for (const [name, status, expectedRule] of scenarios) {
-      const source = readFileSync(`demo-files/nacha-expanded/${name}`, "utf8");
+      const source = readFileSync(`regression-fixtures/nacha-expanded/${name}`, "utf8");
       const run = validateSource(name, source, ORIGINATION_R2_PACK);
       expect(run.overallStatus, name).toBe(status);
       if (expectedRule) expect(run.results.some(r => r.ruleId === expectedRule && r.outcome === "ERROR"), name).toBe(true);
@@ -55,9 +55,9 @@ describe("retirement invariants (#65)", () => {
   });
 
   it("validates NACHA R2 controls without uploading a separate Control Total file", () => {
-    const nacha = readFileSync("demo-files/ach-candidates/origination-healthcare-pass.ach", "utf8");
+    const nacha = readFileSync("regression-fixtures/ach-candidates/origination-healthcare-pass.ach", "utf8");
     expect(validateSource("origination.ach", nacha, ORIGINATION_R2_PACK).overallStatus).toBe("PASS");
-    const totals = readFileSync("demo-files/ach-candidates/totals-pass.txt", "utf8");
+    const totals = readFileSync("regression-fixtures/ach-candidates/totals-pass.txt", "utf8");
     expect(validateSource("control.txt", totals, CONTROL_TOTAL_PACK).overallStatus).toBe("PASS");
     expect(findEnabledFormatPack(CONTROL_TOTAL_PACK.id)).toBeUndefined();
   });
@@ -72,7 +72,7 @@ describe("retirement invariants (#65)", () => {
 
   it("retains PAIN.001 V3 and the ISO parser without enabling .09/.13", () => {
     const v3 = FORMAT_PACKS.find(pack => pack.id === "pain-001-03")!;
-    const sample = readFileSync("demo-files/pain.001.001.03-pass.xml", "utf8");
+    const sample = readFileSync("regression-fixtures/pain.001.001.03-pass.xml", "utf8");
     expect(validateSource("sample.xml", sample, v3).overallStatus).toBe("PASS");
     expect(FORMAT_PACKS.filter(pack => pack.parserKind === "ISO_XML")).toHaveLength(1);
   });

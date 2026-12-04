@@ -18,7 +18,7 @@ async function scan(page: Page, info: TestInfo): Promise<void> {
 const v3Fixture = (fixture: string) => ({
   name: `pain.001.001.03-${fixture}.xml`,
   mimeType: "application/xml",
-  buffer: Buffer.from(readFileSync(resolve(process.cwd(), "demo-files", `pain.001.001.09-${fixture}.xml`), "utf8")
+  buffer: Buffer.from(readFileSync(resolve(process.cwd(), "regression-fixtures", `pain.001.001.09-${fixture}.xml`), "utf8")
     .replaceAll("pain.001.001.09", "pain.001.001.03")),
 });
 

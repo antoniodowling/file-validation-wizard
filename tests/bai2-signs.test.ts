@@ -50,7 +50,7 @@ describe("BAI Version 2 amount class signs (October 2005, printed page 25)", () 
     expect(state(report, "account-total")).toBe("not-evaluated");
   });
   it("rejects the recorded negative-detail probe despite adjusted controls", () => {
-    const source = readFileSync("demo-files/bai2/balances-pass.bai2", "utf8").replace("16,206,50", "16,206,-50").replaceAll(",370,", ",270,");
+    const source = readFileSync("regression-fixtures/bai2/balances-pass.bai2", "utf8").replace("16,206,50", "16,206,-50").replaceAll(",370,", ",270,");
     const report = run(source);
     expect(report.overallStatus).toBe("FAIL");
     expect(state(report, "account-total")).toBe("not-evaluated");

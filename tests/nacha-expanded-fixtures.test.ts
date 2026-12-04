@@ -8,7 +8,7 @@ import { ORIGINATION_R2_PACK as pack } from "../src/format-packs";
 import { locateFindings } from "../src/finding-locations";
 import { validateSource } from "../src/validation";
 interface Fixture { file: string; description: string; expectedStatus: "PASS" | "PASS_WITH_WARNINGS" | "FAIL"; expectedRuleIds: string[]; sha256: string; bytes: number }
-const directory = resolve(process.cwd(), "demo-files/nacha-expanded");
+const directory = resolve(process.cwd(), "regression-fixtures/nacha-expanded");
 const manifest = JSON.parse(readFileSync(resolve(directory, "manifest.json"), "utf8")) as { synthetic: boolean; fixtures: Fixture[] };
 
 describe("expanded NACHA fixture kit under R2", () => {

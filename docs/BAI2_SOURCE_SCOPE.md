@@ -6,7 +6,7 @@ Profile: `huntington-bai2-public-2026-r1`. Current rules/coverage revision: `hun
 
 The owner supplied the complete [Huntington BAI2 guide](https://developer.huntington.com/enterprisepayments/docs/bai2), metadata updated `2026-09-17T20:36:35.000Z`, as pasted text. Its UTF-8 byte SHA-256 is `83a5ccfe3eb6d0919e2cd401670df26d4a30728c0987f84c2aa4cefb8fe48b0e`. The live family page was read on 2026-10-14 and its layouts/sample corroborate that source. Future page changes require a new profile/coverage revision rather than silently changing this candidate.
 
-The [illustrative sample](../demo-files/bai2/huntington-guide-sample.txt) is preserved separately from synthetic fixtures, with its hash in [the manifest](../demo-files/bai2/manifest.json). It is a public example, not a private customer file or independently accepted bank conformance fixture. The full guide remains owner-supplied source material and is not needed at runtime.
+The [illustrative sample](../regression-fixtures/bai2/huntington-guide-sample.txt) is preserved separately from synthetic fixtures, with its hash in [the manifest](../regression-fixtures/bai2/manifest.json). It is a public example, not a private customer file or independently accepted bank conformance fixture. The full guide remains owner-supplied source material and is not needed at runtime.
 
 ## Amount-sign decision ledger — 2026-10-29
 

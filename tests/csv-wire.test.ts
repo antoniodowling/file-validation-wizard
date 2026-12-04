@@ -8,10 +8,10 @@ import { locateFindings } from "../src/finding-locations";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
 import { provenanceFor } from "../src/coverage";
 import { ResourceLimitError } from "../src/resource-policy";
-import manifest from "../demo-files/csv-wire/manifest.json";
+import manifest from "../regression-fixtures/csv-wire/manifest.json";
 import { wireSnapshots as snapshot } from "./current-coverage";
 
-const fixture = (file: string): string => readFileSync(`demo-files/csv-wire/${file}`, "utf8");
+const fixture = (file: string): string => readFileSync(`regression-fixtures/csv-wire/${file}`, "utf8");
 const quote = (fields: readonly string[]): string => fields.map(v => `"${v.replaceAll('"', '""')}"`).join(",");
 const fields = (intl = false): string[] => fixture(intl ? "international-usd-pass.csv" : "domestic-pass.csv").trim().split(",").map(v => JSON.parse(v) as string);
 const source = (n: number, value: string, intl = false): string => { const f = fields(intl); f[n - 1] = value; return quote(f); };

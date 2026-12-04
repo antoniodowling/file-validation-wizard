@@ -8,7 +8,7 @@ import { ORIGINATION_R2_PACK as pack } from "../src/format-packs";
 import { locateFindings } from "../src/finding-locations";
 import { validateSource } from "../src/validation";
 interface Fixture { file: string; description: string; expectedStatus: "PASS" | "PASS_WITH_WARNINGS" | "FAIL"; expectedRuleIds: string[]; sha256: string; bytes: number }
-const directory = resolve(process.cwd(), "demo-files/nacha");
+const directory = resolve(process.cwd(), "regression-fixtures/nacha");
 const manifest = JSON.parse(readFileSync(resolve(directory, "manifest.json"), "utf8")) as { synthetic: boolean; fixtures: Fixture[] };
 
 // Original-profile expectations remain in the manifest. These four cases

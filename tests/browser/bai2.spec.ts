@@ -23,7 +23,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`BAI2 upload, so
   await expect(selector("format-selection-help")).toContainText("Funds availability layouts");
   await expect(page.getByRole("link", { name: "format family guide", exact: true })).toHaveAttribute("href", "https://developer.huntington.com/enterprisepayments/docs/bai2");
   await selector("format-continue").click();
-  await selector("file-input").setInputFiles(resolve(process.cwd(), "demo-files/bai2/balances-pass.bai2"));
+  await selector("file-input").setInputFiles(resolve(process.cwd(), "regression-fixtures/bai2/balances-pass.bai2"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("PASS");
   await expect(selector("result-basis")).toContainText("Candidate checks only");
@@ -32,7 +32,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`BAI2 upload, so
   expect(json.exportSchemaVersion).toBe("4"); expect(json.provenance.profileId).toBe("huntington-bai2-public-2026-r1");
   expect(json.provenance.exclusions.join(" ")).toContain("Nonempty funds layouts");
   await page.getByRole("button", { name: "Back to file" }).click();
-  await selector("file-input").setInputFiles(resolve(process.cwd(), "demo-files/bai2/account-total-fail.bai2"));
+  await selector("file-input").setInputFiles(resolve(process.cwd(), "regression-fixtures/bai2/account-total-fail.bai2"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("FAIL");
   await page.locator('.filter-toggle[data-outcome="PASS"]').click();
@@ -42,7 +42,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`BAI2 upload, so
   const csv = readFileSync((await (await csvDownload).path())!, "utf8");
   expect(csv).toContain("bai2.account-total"); expect(csv).toContain("huntington-bai2-candidate-1.1.0");
   await page.getByRole("button", { name: "Back to file" }).click();
-  const original = readFileSync(resolve(process.cwd(), "demo-files/bai2/balances-pass.bai2"), "utf8");
+  const original = readFileSync(resolve(process.cwd(), "regression-fixtures/bai2/balances-pass.bai2"), "utf8");
   await selector("file-input").setInputFiles({ name: "synthetic-plus.bai2", mimeType: "text/plain", buffer: Buffer.from(original.replace("010,100", "010,+100").replaceAll(",370,", ",+370,")) });
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("PASS");
@@ -53,7 +53,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`BAI2 upload, so
   await selector("finding-rows").locator("tr").filter({ hasText: "never a minus sign" }).first().getByRole("button", { name: /View/ }).click();
   await expect(page.locator("[data-file-explorer] [data-detail-message]")).toContainText("never a minus sign");
   await page.getByRole("button", { name: "Back to file" }).click();
-  await selector("file-input").setInputFiles(resolve(process.cwd(), "demo-files/bai2/funds-unsupported.bai2"));
+  await selector("file-input").setInputFiles(resolve(process.cwd(), "regression-fixtures/bai2/funds-unsupported.bai2"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("UNSUPPORTED");
   await expect(selector("result-basis")).toContainText("funds availability fields");

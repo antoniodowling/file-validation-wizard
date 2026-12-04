@@ -1,0 +1,945 @@
+{
+  "revision": "active-demo-fixtures-1",
+  "fixtures": [
+    {
+      "file": "nacha-r2/mixed/error-and-warning.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "nacha.healthcare-addenda"
+      ],
+      "expectedWarnings": [
+        "nacha.effective-weekend"
+      ],
+      "description": "Missing healthcare addenda and weekend effective date.",
+      "sourcePath": "regression-fixtures/mixed-findings/nacha-r2-fail-with-warnings.ach"
+    },
+    {
+      "file": "nacha-r2/mixed/multiple-errors.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "nacha.creation-date",
+        "nacha.service-class",
+        "nacha.entry-required",
+        "nacha.routing"
+      ],
+      "expectedWarnings": [],
+      "description": "Independent file, batch and entry errors.",
+      "sourcePath": "regression-fixtures/nacha-expanded/multiple-errors-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/empty-source.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "nacha.framing"
+      ],
+      "expectedWarnings": [],
+      "description": "Empty ACH fails framing.",
+      "sourcePath": "regression-fixtures/nacha-expanded/empty-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.addenda-count.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.addenda-count",
+      "expectedErrors": [
+        "nacha.addenda-count"
+      ],
+      "expectedWarnings": [],
+      "description": "TEL cannot carry addenda",
+      "sourcePath": "regression-fixtures/nacha-expanded/tel-addenda-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.addenda-indicator.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.addenda-indicator",
+      "expectedErrors": [
+        "nacha.addenda-indicator"
+      ],
+      "expectedWarnings": [],
+      "description": "Addenda present with indicator zero",
+      "sourcePath": "regression-fixtures/nacha-expanded/addenda-indicator-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.addenda-link.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.addenda-link",
+      "expectedErrors": [
+        "nacha.addenda-link"
+      ],
+      "expectedWarnings": [],
+      "description": "Addenda links to wrong entry sequence",
+      "sourcePath": "regression-fixtures/nacha-expanded/addenda-trace-link-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.addenda-sequence.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.addenda-sequence",
+      "expectedErrors": [
+        "nacha.addenda-sequence"
+      ],
+      "expectedWarnings": [],
+      "description": "First addenda sequence is not one",
+      "sourcePath": "regression-fixtures/nacha-expanded/addenda-sequence-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.addenda-type.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.addenda-type",
+      "expectedErrors": [
+        "nacha.addenda-type"
+      ],
+      "expectedWarnings": [],
+      "description": "Unsupported addenda type",
+      "sourcePath": "regression-fixtures/nacha-expanded/addenda-type-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.ascii.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.ascii",
+      "expectedErrors": [
+        "nacha.ascii"
+      ],
+      "expectedWarnings": [],
+      "description": "Non-ASCII character",
+      "sourcePath": "regression-fixtures/nacha-expanded/ascii-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-count.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-count",
+      "expectedErrors": [
+        "nacha.batch-count"
+      ],
+      "expectedWarnings": [],
+      "description": "Batch control entry/addenda count differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-control-count-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-credit.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-credit",
+      "expectedErrors": [
+        "nacha.batch-credit"
+      ],
+      "expectedWarnings": [],
+      "description": "Batch credit total differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-control-totals-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-debit.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-debit",
+      "expectedErrors": [
+        "nacha.batch-debit"
+      ],
+      "expectedWarnings": [],
+      "description": "Batch debit total differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-debit-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-hash.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-hash",
+      "expectedErrors": [
+        "nacha.batch-hash"
+      ],
+      "expectedWarnings": [],
+      "description": "Batch hash differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-control-hash-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-mirror.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-mirror",
+      "expectedErrors": [
+        "nacha.batch-mirror"
+      ],
+      "expectedWarnings": [],
+      "description": "Batch control company differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-control-mirror-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-number.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-number",
+      "expectedErrors": [
+        "nacha.batch-number"
+      ],
+      "expectedWarnings": [],
+      "description": "Nonpositive batch number",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-number-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.batch-required.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.batch-required",
+      "expectedErrors": [
+        "nacha.batch-required"
+      ],
+      "expectedWarnings": [],
+      "description": "Blank company identification",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-required-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.blocking.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.blocking",
+      "expectedErrors": [
+        "nacha.blocking"
+      ],
+      "expectedWarnings": [],
+      "description": "File does not end on ten-record boundary",
+      "sourcePath": "regression-fixtures/nacha-expanded/block-padding-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.creation-date.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.creation-date",
+      "expectedErrors": [
+        "nacha.creation-date"
+      ],
+      "expectedWarnings": [],
+      "description": "Impossible creation date",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-date-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.creation-time.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.creation-time",
+      "expectedErrors": [
+        "nacha.creation-time"
+      ],
+      "expectedWarnings": [],
+      "description": "Invalid optional creation time",
+      "sourcePath": "regression-fixtures/nacha-expanded/creation-time-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.ctx-remittance.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.ctx-remittance",
+      "expectedErrors": [
+        "nacha.ctx-remittance"
+      ],
+      "expectedWarnings": [],
+      "description": "CTX freeform is not X12 syntax",
+      "sourcePath": "regression-fixtures/nacha-expanded/ctx-remittance-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.description-case.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.description-case",
+      "expectedErrors": [
+        "nacha.description-case"
+      ],
+      "expectedWarnings": [],
+      "description": "Standardized descriptor uses uppercase.",
+      "sourcePath": "regression-fixtures/ach-candidates/origination-healthcare-case-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.description-sec.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.description-sec",
+      "expectedErrors": [
+        "nacha.description-sec"
+      ],
+      "expectedWarnings": [],
+      "description": "PAYROLL declared in CCD credit batch rather than PPD.",
+      "sourcePath": null
+    },
+    {
+      "file": "nacha-r2/negative/nacha.effective-date.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.effective-date",
+      "expectedErrors": [
+        "nacha.effective-date"
+      ],
+      "expectedWarnings": [],
+      "description": "Impossible effective entry date",
+      "sourcePath": "regression-fixtures/nacha-expanded/batch-date-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.entry-amount.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.entry-amount",
+      "expectedErrors": [
+        "nacha.entry-amount"
+      ],
+      "expectedWarnings": [],
+      "description": "Zero-dollar entry outside monetary scope",
+      "sourcePath": "regression-fixtures/nacha-expanded/amount-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.entry-required.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.entry-required",
+      "expectedErrors": [
+        "nacha.entry-required"
+      ],
+      "expectedWarnings": [],
+      "description": "Blank receiving account",
+      "sourcePath": "regression-fixtures/nacha-expanded/entry-required-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.field-padding.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.field-padding",
+      "expectedErrors": [
+        "nacha.field-padding"
+      ],
+      "expectedWarnings": [],
+      "description": "Account leading blank violates left justification",
+      "sourcePath": "regression-fixtures/nacha-expanded/field-padding-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-batches.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-batches",
+      "expectedErrors": [
+        "nacha.file-batches"
+      ],
+      "expectedWarnings": [],
+      "description": "File batch count differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-control-batches-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-blocks.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-blocks",
+      "expectedErrors": [
+        "nacha.file-blocks"
+      ],
+      "expectedWarnings": [],
+      "description": "File block count differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-control-blocks-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-count.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-count",
+      "expectedErrors": [
+        "nacha.file-count"
+      ],
+      "expectedWarnings": [],
+      "description": "File entry/addenda count differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-control-count-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-credit.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-credit",
+      "expectedErrors": [
+        "nacha.file-credit"
+      ],
+      "expectedWarnings": [],
+      "description": "File credit total differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-control-totals-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-debit.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-debit",
+      "expectedErrors": [
+        "nacha.file-debit"
+      ],
+      "expectedWarnings": [],
+      "description": "File debit total differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-debit-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-hash.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-hash",
+      "expectedErrors": [
+        "nacha.file-hash"
+      ],
+      "expectedWarnings": [],
+      "description": "File hash differs",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-control-hash-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.file-header.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.file-header",
+      "expectedErrors": [
+        "nacha.file-header"
+      ],
+      "expectedWarnings": [],
+      "description": "Invalid file-header record size",
+      "sourcePath": "regression-fixtures/nacha-expanded/file-constants-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.framing.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.framing",
+      "expectedErrors": [
+        "nacha.framing"
+      ],
+      "expectedWarnings": [],
+      "description": "One record is short",
+      "sourcePath": "regression-fixtures/nacha-expanded/record-length-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.healthcare-addenda.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.healthcare-addenda",
+      "expectedErrors": [
+        "nacha.healthcare-addenda"
+      ],
+      "expectedWarnings": [],
+      "description": "Declared live healthcare requires addenda.",
+      "sourcePath": "regression-fixtures/ach-candidates/origination-healthcare-missing-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.healthcare-trn.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.healthcare-trn",
+      "expectedErrors": [
+        "nacha.healthcare-trn"
+      ],
+      "expectedWarnings": [],
+      "description": "Missing reassociation trace element.",
+      "sourcePath": "regression-fixtures/ach-candidates/origination-healthcare-trn-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.odfi.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.odfi",
+      "expectedErrors": [
+        "nacha.odfi"
+      ],
+      "expectedWarnings": [],
+      "description": "Invalid originating DFI prefix",
+      "sourcePath": "regression-fixtures/nacha-expanded/odfi-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.originator-status.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.originator-status",
+      "expectedErrors": [
+        "nacha.originator-status"
+      ],
+      "expectedWarnings": [],
+      "description": "Invalid originator status",
+      "sourcePath": "regression-fixtures/nacha-expanded/originator-status-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.record-order.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.record-order",
+      "expectedErrors": [
+        "nacha.record-order"
+      ],
+      "expectedWarnings": [],
+      "description": "Entry appears before batch header",
+      "sourcePath": "regression-fixtures/nacha-expanded/order-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.remittance-required.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.remittance-required",
+      "expectedErrors": [
+        "nacha.remittance-required"
+      ],
+      "expectedWarnings": [],
+      "description": "Zero-dollar CCD needs addenda",
+      "sourcePath": "regression-fixtures/nacha-expanded/remittance-required-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.reserved.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.reserved",
+      "expectedErrors": [
+        "nacha.reserved"
+      ],
+      "expectedWarnings": [],
+      "description": "File-control reserved field populated",
+      "sourcePath": "regression-fixtures/nacha-expanded/reserved-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.reversal-marker.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.reversal-marker",
+      "expectedErrors": [
+        "nacha.reversal-marker",
+        "nacha.description-case"
+      ],
+      "expectedWarnings": [],
+      "description": "Declared reversal is not uppercase Also triggers R2 standardized descriptor case.",
+      "sourcePath": "regression-fixtures/nacha-expanded/reversal-marker-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.reversal-transaction.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.reversal-transaction",
+      "expectedErrors": [
+        "nacha.reversal-transaction"
+      ],
+      "expectedWarnings": [],
+      "description": "Loan debit requires REVERSAL",
+      "sourcePath": "regression-fixtures/nacha-expanded/loan-reversal-marker-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.routing.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.routing",
+      "expectedErrors": [
+        "nacha.routing"
+      ],
+      "expectedWarnings": [],
+      "description": "Unsupported receiving routing prefix with valid check digit",
+      "sourcePath": "regression-fixtures/nacha-expanded/routing-prefix-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.sec-code.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.sec-code",
+      "expectedErrors": [
+        "nacha.sec-code"
+      ],
+      "expectedWarnings": [],
+      "description": "Unsupported SEC code",
+      "sourcePath": "regression-fixtures/nacha-expanded/sec-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.sec-transaction.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.sec-transaction",
+      "expectedErrors": [
+        "nacha.sec-transaction"
+      ],
+      "expectedWarnings": [],
+      "description": "Credit-only service class contains debit",
+      "sourcePath": "regression-fixtures/nacha-expanded/service-class-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.service-class.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.service-class",
+      "expectedErrors": [
+        "nacha.service-class"
+      ],
+      "expectedWarnings": [],
+      "description": "Unsupported service class",
+      "sourcePath": "regression-fixtures/nacha-expanded/service-class-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.settlement-date.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.settlement-date",
+      "expectedErrors": [
+        "nacha.settlement-date"
+      ],
+      "expectedWarnings": [],
+      "description": "Invalid Julian settlement date is an error",
+      "sourcePath": "regression-fixtures/nacha-expanded/settlement-date-invalid-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.trace-order.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.trace-order",
+      "expectedErrors": [
+        "nacha.trace-order"
+      ],
+      "expectedWarnings": [],
+      "description": "Entry trace sequence decreases",
+      "sourcePath": "regression-fixtures/nacha-expanded/trace-order-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.trace-unique.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.trace-unique",
+      "expectedErrors": [
+        "nacha.trace-unique"
+      ],
+      "expectedWarnings": [],
+      "description": "Duplicate entry trace",
+      "sourcePath": "regression-fixtures/nacha-expanded/trace-unique-isolated-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.trace.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.trace",
+      "expectedErrors": [
+        "nacha.trace"
+      ],
+      "expectedWarnings": [],
+      "description": "Trace prefix differs from ODFI",
+      "sourcePath": "regression-fixtures/nacha-expanded/trace-prefix-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.transaction-code.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.transaction-code",
+      "expectedErrors": [
+        "nacha.transaction-code"
+      ],
+      "expectedWarnings": [],
+      "description": "Unsupported transaction code",
+      "sourcePath": "regression-fixtures/nacha-expanded/transaction-code-fail.ach"
+    },
+    {
+      "file": "nacha-r2/negative/nacha.web-credit-originator.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "nacha.web-credit-originator",
+      "expectedErrors": [
+        "nacha.web-credit-originator"
+      ],
+      "expectedWarnings": [],
+      "description": "WEB credit identification is blank",
+      "sourcePath": "regression-fixtures/nacha-expanded/web-credit-id-fail.ach"
+    },
+    {
+      "file": "nacha-r2/pass/ccd-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "CCD synthetic monetary origination",
+      "sourcePath": "regression-fixtures/nacha-expanded/ccd-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/ctx-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "CTX synthetic monetary origination",
+      "sourcePath": "regression-fixtures/nacha-expanded/ctx-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/mixed-entry-types-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "Mixed five SECs, monetary/prenote/zero-dollar entries, unbalanced controls",
+      "sourcePath": "regression-fixtures/nacha-expanded/mixed-entry-types-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/mixed-five-sec-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "All five supported SEC codes in one file",
+      "sourcePath": "regression-fixtures/nacha-expanded/mixed-five-sec-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/origination-healthcare-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "Synthetic declared descriptor.",
+      "sourcePath": "regression-fixtures/ach-candidates/origination-healthcare-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/origination-payroll-suffix-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "Synthetic declared descriptor.",
+      "sourcePath": "regression-fixtures/ach-candidates/origination-payroll-suffix-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/ppd-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "PPD synthetic monetary origination",
+      "sourcePath": "regression-fixtures/nacha-expanded/ppd-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/tel-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "TEL synthetic monetary origination",
+      "sourcePath": "regression-fixtures/nacha-expanded/tel-pass.ach"
+    },
+    {
+      "file": "nacha-r2/pass/web-pass.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "WEB synthetic monetary origination",
+      "sourcePath": "regression-fixtures/nacha-expanded/web-pass.ach"
+    },
+    {
+      "file": "nacha-r2/warning/nacha.effective-weekend.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS_WITH_WARNINGS",
+      "targetRuleId": "nacha.effective-weekend",
+      "expectedErrors": [],
+      "expectedWarnings": [
+        "nacha.effective-weekend"
+      ],
+      "description": "Weekend effective entry date requires ODFI confirmation",
+      "sourcePath": "regression-fixtures/nacha-expanded/effective-weekend-warning.ach"
+    },
+    {
+      "file": "nacha-r2/warning/settlement-date-populated.ach",
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "expectedStatus": "PASS_WITH_WARNINGS",
+      "targetRuleId": "nacha.settlement-date",
+      "expectedErrors": [],
+      "expectedWarnings": [
+        "nacha.settlement-date"
+      ],
+      "description": "Populated valid operator settlement date is advisory.",
+      "sourcePath": "regression-fixtures/nacha-expanded/settlement-date-warning.ach"
+    },
+    {
+      "file": "pain-001-v3/mixed/error-and-warning.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "iso.message-id"
+      ],
+      "expectedWarnings": [
+        "demo.xml-declaration"
+      ],
+      "description": "Blank ID and omitted declaration.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/mixed/multiple-errors.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "iso.message-id",
+        "iso.transaction-count-type",
+        "iso.payment-information"
+      ],
+      "expectedWarnings": [],
+      "description": "Independent structural errors.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/empty-source.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": null,
+      "expectedErrors": [
+        "iso.well-formed"
+      ],
+      "expectedWarnings": [],
+      "description": "Empty input fails XML parsing.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.document-root.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.document-root",
+      "expectedErrors": [
+        "iso.document-root"
+      ],
+      "expectedWarnings": [],
+      "description": "Incorrect root.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.group-header.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.group-header",
+      "expectedErrors": [
+        "iso.group-header"
+      ],
+      "expectedWarnings": [],
+      "description": "Missing group header.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.message-container.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.message-container",
+      "expectedErrors": [
+        "iso.message-container"
+      ],
+      "expectedWarnings": [],
+      "description": "Incorrect container.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.message-id.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.message-id",
+      "expectedErrors": [
+        "iso.message-id"
+      ],
+      "expectedWarnings": [],
+      "description": "Empty message ID.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.namespace-version.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.namespace-version",
+      "expectedErrors": [
+        "iso.namespace-version"
+      ],
+      "expectedWarnings": [],
+      "description": "Incorrect selected namespace.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.payment-information.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.payment-information",
+      "expectedErrors": [
+        "iso.payment-information"
+      ],
+      "expectedWarnings": [],
+      "description": "Missing payment block.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.safe-declarations.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.safe-declarations",
+      "expectedErrors": [
+        "iso.safe-declarations"
+      ],
+      "expectedWarnings": [],
+      "description": "Prohibited DTD; no external entity.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.transaction-count-type.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.transaction-count-type",
+      "expectedErrors": [
+        "iso.transaction-count-type"
+      ],
+      "expectedWarnings": [],
+      "description": "Nonnumeric count.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/negative/iso.well-formed.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "FAIL",
+      "targetRuleId": "iso.well-formed",
+      "expectedErrors": [
+        "iso.well-formed"
+      ],
+      "expectedWarnings": [],
+      "description": "Missing closing payment element.",
+      "sourcePath": null
+    },
+    {
+      "file": "pain-001-v3/pass/valid.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "PASS",
+      "targetRuleId": null,
+      "expectedErrors": [],
+      "expectedWarnings": [],
+      "description": "Matching namespace and structural checks.",
+      "sourcePath": "regression-fixtures/pain.001.001.03-pass.xml"
+    },
+    {
+      "file": "pain-001-v3/warning/demo.xml-declaration.xml",
+      "profileId": "pain-001-03",
+      "expectedStatus": "PASS_WITH_WARNINGS",
+      "targetRuleId": "demo.xml-declaration",
+      "expectedErrors": [],
+      "expectedWarnings": [
+        "demo.xml-declaration"
+      ],
+      "description": "Declaration omitted.",
+      "sourcePath": null
+    }
+  ],
+  "unreachableRules": [
+    {
+      "profileId": "pain-001-03",
+      "ruleId": "demo.non-empty-source",
+      "file": "pain-001-v3/negative/empty-source.xml",
+      "reason": "Empty input fails XML parsing before a context exists; the configured rule is not-evaluated."
+    },
+    {
+      "profileId": "nacha-origination-expanded-public-2026-r2",
+      "ruleId": "nacha.non-empty-source",
+      "file": "nacha-r2/negative/empty-source.ach",
+      "reason": "Empty input fails framing before a context exists; the configured rule is not-evaluated."
+    }
+  ]
+}

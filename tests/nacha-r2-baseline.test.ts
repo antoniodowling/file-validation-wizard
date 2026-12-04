@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import origination from "../demo-files/nacha/manifest.json";
-import expanded from "../demo-files/nacha-expanded/manifest.json";
-import candidates from "../demo-files/ach-candidates/manifest.json";
-import mixed from "../demo-files/mixed-findings/manifest.json";
+import origination from "../regression-fixtures/nacha/manifest.json";
+import expanded from "../regression-fixtures/nacha-expanded/manifest.json";
+import candidates from "../regression-fixtures/ach-candidates/manifest.json";
+import mixed from "../regression-fixtures/mixed-findings/manifest.json";
 import { NACHA_ORIGINATION_R2_RULE_IDS } from "../src/parsers/nacha";
 import { ORIGINATION_R2_PACK } from "../src/format-packs";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
@@ -24,7 +24,7 @@ it("preserves the R2 JSON and CSV reports for the retained synthetic fixture kit
   const negativeFindings = new Set<string>();
   const statuses = new Map<string, number>();
   for (const [directory, name] of fixtures) {
-    const source = readFileSync(`demo-files/${directory}/${name}`, "utf8");
+    const source = readFileSync(`regression-fixtures/${directory}/${name}`, "utf8");
     const run = validateSource(name, source, ORIGINATION_R2_PACK);
     statuses.set(run.overallStatus, (statuses.get(run.overallStatus) ?? 0) + 1);
     for (const result of run.results) if (result.outcome !== "PASS") negativeFindings.add(result.ruleId);

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import fixtures from "../demo-files/ach-candidates/manifest.json";
+import fixtures from "../regression-fixtures/ach-candidates/manifest.json";
 
 import activeSnapshots from "./current-coverage";
 import publishedSnapshots from "../docs/coverage/report-schema-4.0.0.json";
@@ -12,7 +12,7 @@ import { provenanceFor } from "../src/coverage";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
 import { locateFindings } from "../src/finding-locations";
 const packs = [ORIGINATION_R2_PACK, RETURNS_PACK, CONTROL_TOTAL_PACK, ACK_PACK];
-const source = (name: string) => readFileSync(`demo-files/ach-candidates/${name}`, "utf8");
+const source = (name: string) => readFileSync(`regression-fixtures/ach-candidates/${name}`, "utf8");
 describe("integrated ACH candidate revisions", () => {
   it.each(fixtures)("validates $name against its declared profile with pinned synthetic bytes", fixture => {
     const text = source(fixture.name);

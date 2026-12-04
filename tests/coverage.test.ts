@@ -31,7 +31,7 @@ it("pins synthetic evidence and rejects production approval without exact revisi
   }
   for (const fixture of fixtures) {
     const historicalPath = relocations.find(item => item.path === fixture.path && item.sha256 === fixture.sha256)?.archivedPath ?? fixture.path;
-    expect(createHash("sha256").update(readFileSync(`${process.cwd()}/${historicalPath}`)).digest("hex")).toBe(fixture.sha256);
+    expect(createHash("sha256").update(readFileSync(`${process.cwd()}/${historicalPath.replace(/^demo-files\//, "regression-fixtures/")}`)).digest("hex")).toBe(fixture.sha256);
   }
   const { releaseEvidence, ...unbound } = isoPack();
   expect(formatPackReleaseErrors(unbound)).toContain("revision-bound specification/ruleset/fixture/acceptance evidence");

@@ -11,7 +11,7 @@ import { parseBai2 } from "../src/parsers/bai2";
 import { provenanceFor } from "../src/coverage";
 import { baiSnapshots as coverageSnapshot } from "./current-coverage";
 
-const fixture = (name: string): string => readFileSync(`demo-files/bai2/${name}`, "utf8");
+const fixture = (name: string): string => readFileSync(`regression-fixtures/bai2/${name}`, "utf8");
 const pass = (): string => fixture("balances-pass.bai2");
 const run = (source: string) => validateSource("synthetic.bai2", source, BAI2_PACK);
 const fails = (source: string, id: string) => {

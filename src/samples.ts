@@ -1,15 +1,15 @@
-import wirePass from "../demo-files/csv-wire/domestic-pass.csv?raw";
-import wireFail from "../demo-files/csv-wire/amount-fail.csv?raw";
-import ackPass from "../demo-files/ach-candidates/ack-received-pass.txt?raw";
-import bai2Pass from "../demo-files/bai2/balances-pass.bai2?raw";
-import bai2Fail from "../demo-files/bai2/account-total-fail.bai2?raw";
-import ackFail from "../demo-files/ach-candidates/ack-date-fail.txt?raw";
-import returnsPass from "../demo-files/ach-candidates/returns-ccd-pass.ach?raw";
-import returnsFail from "../demo-files/ach-candidates/returns-trace-fail.ach?raw";
-import totalsPass from "../demo-files/ach-candidates/totals-pass.txt?raw";
-import totalsFail from "../demo-files/ach-candidates/totals-date-fail.txt?raw";
-import nachaPass from "../demo-files/nacha-expanded/mixed-entry-types-pass.ach?raw";
-import nachaFail from "../demo-files/nacha-expanded/prenote-amount-fail.ach?raw";
+import wirePass from "../regression-fixtures/csv-wire/domestic-pass.csv?raw";
+import wireFail from "../regression-fixtures/csv-wire/amount-fail.csv?raw";
+import ackPass from "../regression-fixtures/ach-candidates/ack-received-pass.txt?raw";
+import bai2Pass from "../regression-fixtures/bai2/balances-pass.bai2?raw";
+import bai2Fail from "../regression-fixtures/bai2/account-total-fail.bai2?raw";
+import ackFail from "../regression-fixtures/ach-candidates/ack-date-fail.txt?raw";
+import returnsPass from "../regression-fixtures/ach-candidates/returns-ccd-pass.ach?raw";
+import returnsFail from "../regression-fixtures/ach-candidates/returns-trace-fail.ach?raw";
+import totalsPass from "../regression-fixtures/ach-candidates/totals-pass.txt?raw";
+import totalsFail from "../regression-fixtures/ach-candidates/totals-date-fail.txt?raw";
+import nachaPass from "../regression-fixtures/nacha-expanded/mixed-entry-types-pass.ach?raw";
+import nachaFail from "../regression-fixtures/nacha-expanded/prenote-amount-fail.ach?raw";
 import type { FormatPack, IsoVersionIdentifiers, EdiVersionIdentifiers } from "./types";
 /** Synthetic wiring samples, intentionally not represented as conformant payment messages. */
 export function syntheticSample(pack: FormatPack, fail: boolean): string {

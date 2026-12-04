@@ -7,7 +7,7 @@ import { parseCsvWire } from "../src/parsers/csv-wire";
 import { buildNacha, field } from "./nacha-builder";
 const ach = (rows: string[]) => validateSource("synthetic.ach", rows.join("\n"), ORIGINATION_R2_PACK);
 const state = (run: ReturnType<typeof validateSource>, id: string) => run.checks?.find(c => c.ruleId === id)?.state;
-const wireFixture = (intl = false) => readFileSync(`demo-files/csv-wire/${intl ? "international-usd-pass.csv" : "domestic-pass.csv"}`, "utf8").trim();
+const wireFixture = (intl = false) => readFileSync(`regression-fixtures/csv-wire/${intl ? "international-usd-pass.csv" : "domestic-pass.csv"}`, "utf8").trim();
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T23:59:00Z")); });
 afterEach(() => vi.useRealTimers());
 

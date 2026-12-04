@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import manifest from "../demo-files/mixed-findings/manifest.json";
+import manifest from "../regression-fixtures/mixed-findings/manifest.json";
 import { ALL_FORMAT_PACKS, findEnabledFormatPack } from "../src/format-packs";
 import { validateSource } from "../src/validation";
 import { validateWorkerRequest } from "../src/worker-request";
@@ -9,11 +9,11 @@ import { locateFindings } from "../src/finding-locations";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
 
 it.each(manifest.fixtures)("preserves mixed ERROR/WARNING findings with overall FAIL for $file", fixture => {
-  const bytes = readFileSync(`demo-files/mixed-findings/${fixture.file}`);
+  const bytes = readFileSync(`regression-fixtures/mixed-findings/${fixture.file}`);
   const source = bytes.toString("utf8");
   expect(bytes.byteLength).toBe(fixture.bytes);
   expect(createHash("sha256").update(bytes).digest("hex")).toBe(fixture.sha256);
-  expect(createHash("sha256").update(readFileSync(fixture.derivedFrom)).digest("hex")).toBe(fixture.derivedFromSha256);
+  expect(createHash("sha256").update(readFileSync(fixture.derivedFrom.replace(/^demo-files\//, "regression-fixtures/"))).digest("hex")).toBe(fixture.derivedFromSha256);
   const pack = ALL_FORMAT_PACKS.find(pack => pack.id === fixture.profileId)!;
   expect(pack).toBeDefined();
   const run = validateSource(fixture.file, source, pack);

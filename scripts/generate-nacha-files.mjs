@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const destination = resolve(process.argv[2] ?? resolve(root, 'demo-files/nacha'));
+const destination = resolve(process.argv[2] ?? resolve(root, 'regression-fixtures/nacha'));
 const text = (value, width) => { const s = String(value); if (s.length > width) throw new Error(`Field overflow: ${s}`); return s.padEnd(width, ' '); };
 const number = (value, width) => { const s = String(value); if (!/^\d+$/.test(s) || s.length > width) throw new Error(`Numeric overflow: ${s}`); return s.padStart(width, '0'); };
 const record = (...fields) => { const r = fields.join(''); if (r.length !== 94) throw new Error(`Record is ${r.length} characters: ${r}`); return r; };

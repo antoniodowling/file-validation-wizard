@@ -1,6 +1,6 @@
 # Current report contract: schema 4 (issue #51)
 
-When verifying the integrated 4.0.0 synthetic evidence, use the [relocation table](../../tests/fixtures/synthetic-provenance-integrated-4.0.0-relocations.json) to resolve a published path and SHA-256 pair to its archived bytes. All other paths resolve directly.
+When verifying the integrated 4.0.0 synthetic evidence, use the [relocation table](../../tests/fixtures/synthetic-provenance-integrated-4.0.0-relocations.json) to resolve a published path and SHA-256 pair to its archived bytes. For preserved demo evidence, resolve the original `demo-files/` prefix to `regression-fixtures/` after applying the path/SHA relocation table. Other paths resolve directly.
 
 
 [Active coverage](active-profiles.json) lists PAIN.001 V3 and NACHA R2. Regenerate it with `npm run export:coverage`. Preserve the [15-profile baseline](report-schema-4.0.0.json) and the [two previously retired NACHA coverage records](nacha-retired-report-schema-4.0.0.json) when interpreting historical reports.
@@ -25,7 +25,7 @@ Existing UI structure, styling and navigation are unchanged. Corrected outcomes 
 
 # Historical pre-schema-4 coverage and report interpretation
 
-Before schema 4, the BAI2 candidate used [bai2-candidate-1.1.0.json](bai2-candidate-1.1.0.json), schema-3 exports, and the [source scope](../BAI2_SOURCE_SCOPE.md). The [1.0.0 snapshot](bai2-candidate-1.0.0.json) and [original fixture manifest](../../demo-files/bai2/manifest.json) remain historical evidence. Revision 1.1.0 applies class-aware signs from base BAI Version 2 while retaining candidate code placement and limits. Unqualified funds/currency/code/transport scenarios receive no validity verdict; malformed numeric/layout prerequisites suppress dependent control checks.
+Before schema 4, the BAI2 candidate used [bai2-candidate-1.1.0.json](bai2-candidate-1.1.0.json), schema-3 exports, and the [source scope](../BAI2_SOURCE_SCOPE.md). The [1.0.0 snapshot](bai2-candidate-1.0.0.json) and [original fixture manifest](../../regression-fixtures/bai2/manifest.json) remain historical evidence. Revision 1.1.0 applies class-aware signs from base BAI Version 2 while retaining candidate code placement and limits. Unqualified funds/currency/code/transport scenarios receive no validity verdict; malformed numeric/layout prerequisites suppress dependent control checks.
 
 For BAI2 monetary checks and controls, a skipped required occurrence makes the aggregate check `not-evaluated` even when another occurrence passed. Any actual failed occurrence still makes the aggregate `failed`. Successfully evaluated occurrences remain in the report. This uses the existing check states and schemas; it is bounded BAI2 prerequisite tracking, not completion of #51's cross-parser evidence work.
 
@@ -49,7 +49,7 @@ No report proves bank acceptance, funds availability, authorization, fraud appro
 
 ## NACHA candidate coverage
 
-`nacha-public-1.0.0.json` freezes the separate NACHA public-specification coverage and exclusions. The exporter regenerates the active schema-4 snapshot. The original profile and these older snapshots are historical. The candidate supports CCD, PPD, CTX, WEB and TEL in separate batches, including mixed files. It validates file structure and reconciliation within its declared scope; it does not establish complete 2026 Rules compliance or bank approval. Optional checks without applicable records are marked not applicable, while checks suppressed by malformed prerequisites remain not evaluated. See [the source review](../NACHA_SOURCE_REVIEW.md) and [synthetic fixtures](../../demo-files/nacha/README.md).
+`nacha-public-1.0.0.json` freezes the separate NACHA public-specification coverage and exclusions. The exporter regenerates the active schema-4 snapshot. The original profile and these older snapshots are historical. The candidate supports CCD, PPD, CTX, WEB and TEL in separate batches, including mixed files. It validates file structure and reconciliation within its declared scope; it does not establish complete 2026 Rules compliance or bank approval. Optional checks without applicable records are marked not applicable, while checks suppressed by malformed prerequisites remain not evaluated. See [the source review](../NACHA_SOURCE_REVIEW.md) and [synthetic fixtures](../../regression-fixtures/nacha/README.md).
 
 The separate expanded revision is frozen in [nacha-expanded-public-1.0.0.json](nacha-expanded-public-1.0.0.json). Its new coverage does not alter predecessor snapshots.
 
@@ -63,6 +63,6 @@ Returns admit ordinary 99/COR 98 layouts; specialized variants and unqualified c
 
 ## CSV Wire candidate coverage
 
-[csv-wire-candidate-1.0.0.json](csv-wire-candidate-1.0.0.json) freezes the separate USD CSV Wire candidate and schema-3 exports. See [source/scope](../CSV_WIRE_SOURCE_SCOPE.md) and [fixtures](../../demo-files/csv-wire/README.md). It parses selected CSV input locally; report-export CSV handling is a separate code path. Historical BAI2 and other coverage snapshots are unchanged.
+[csv-wire-candidate-1.0.0.json](csv-wire-candidate-1.0.0.json) freezes the separate USD CSV Wire candidate and schema-3 exports. See [source/scope](../CSV_WIRE_SOURCE_SCOPE.md) and [fixtures](../../regression-fixtures/csv-wire/README.md). It parses selected CSV input locally; report-export CSV handling is a separate code path. Historical BAI2 and other coverage snapshots are unchanged.
 
 Date occurrences retain the UTC reference day used for the 30-day USD bound. Quoting/layout errors suppress dependent row checks; optional checks on successful runs are not applicable when absent. Unsupported scenarios discard all occurrences and carry no verdict, with all checks not evaluated. Resource/UTF-8 failures use the existing incomplete worker path. Parser-owned locations point to original quoted fields or explicitly labeled row context; values are not echoed in finding messages.

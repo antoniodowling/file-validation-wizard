@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-const folder = 'demo-files/csv-wire';
+const folder = 'regression-fixtures/csv-wire';
 mkdirSync(folder, { recursive: true });
 const domestic = () => { const f = Array(54).fill(''); Object.entries({1:'USWIRE',2:'20261014',3:'30.00',4:'SYNTHETIC-REF',5:'99999999999',6:'SYNTHETIC BENEFICIARY',7:'OTHER',8:'999999999',15:'ABA',16:'044000024',22:'SYNTHETIC TEST ONLY'}).forEach(([n,v])=>f[Number(n)-1]=v); return f; };
 const international = () => { const f = Array(58).fill(''); Object.entries({1:'INT',2:'20261014',4:'SYNTHETIC-REF',5:'USD',6:'99999999999',7:'31.000',10:'SYNTHETIC BENEFICIARY',11:'OTHER',12:'999999999',13:'SYNTHETIC ADDRESS',15:'SYNTHETIC CITY',17:'CA',19:'SWIFT',20:'ROYCCAT2VFS',25:'BEN',26:'SYNTHETIC TEST ONLY'}).forEach(([n,v])=>f[Number(n)-1]=v); return f; };
