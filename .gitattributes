@@ -1,2 +1,6 @@
 # Preserve byte-for-byte upstream conformance fixtures, including intentional whitespace.
 tests/fixtures/w3c/*.xml -text -whitespace
+
+# Fixed-width and deliberately malformed synthetic data retain exact bytes.
+demo-files/** -text -whitespace
+regression-fixtures/** -text -whitespace
