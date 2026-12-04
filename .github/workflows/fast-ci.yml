@@ -48,7 +48,7 @@ jobs:
       - name: Validate synthetic fixture families
         if: steps.scope.outputs.fixtures == 'true'
         run: >-
-          npx vitest run tests/demo-files.test.ts tests/w3c-subset.test.ts
+          npx vitest run tests/active-demo-files.test.ts tests/demo-files.test.ts tests/w3c-subset.test.ts
           tests/ach-candidates-integration.test.ts tests/bai2.test.ts
           tests/csv-wire.test.ts tests/mixed-findings.test.ts
           tests/nacha-fixtures.test.ts tests/nacha-expanded-fixtures.test.ts

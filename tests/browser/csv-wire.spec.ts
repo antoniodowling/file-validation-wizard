@@ -23,7 +23,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`CSV Wire local 
   await selector("format-continue").click();
   await expect(selector("file-input")).toHaveAttribute("accept", ".csv,.txt");
   for (const file of ["domestic-pass.csv", "international-usd-pass.csv", "quoted-comma-pass.csv"]) {
-    await selector("file-input").setInputFiles(resolve(`demo-files/csv-wire/${file}`));
+    await selector("file-input").setInputFiles(resolve(`regression-fixtures/csv-wire/${file}`));
     await page.getByRole("button", { name: "Validate file" }).click();
     await expect(selector("results-title")).toHaveText("PASS");
     await expect(selector("result-basis")).toContainText("Candidate checks only");
@@ -36,7 +36,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`CSV Wire local 
     }
     await page.getByRole("button", { name: "Back to file" }).click();
   }
-  await selector("file-input").setInputFiles(resolve("demo-files/csv-wire/amount-fail.csv"));
+  await selector("file-input").setInputFiles(resolve("regression-fixtures/csv-wire/amount-fail.csv"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("FAIL");
   await page.locator('.filter-toggle[data-outcome="PASS"]').click();
@@ -48,7 +48,7 @@ for (const mount of ["standalone", "ReadMe package"]) test.skip(`CSV Wire local 
   expect(csv).toContain("wire.amount"); expect(csv).toContain("huntington-csv-wire-candidate-1.1.0");
   await testInfo.attach(`${mount}-csv-wire-finding`, { body: await page.screenshot(), contentType: "image/png" });
   await page.getByRole("button", { name: "Back to file" }).click();
-  await selector("file-input").setInputFiles(resolve("demo-files/csv-wire/cad-unsupported.csv"));
+  await selector("file-input").setInputFiles(resolve("regression-fixtures/csv-wire/cad-unsupported.csv"));
   await page.getByRole("button", { name: "Validate file" }).click();
   await expect(selector("results-title")).toHaveText("UNSUPPORTED");
   await expect(selector("result-basis")).toContainText("Non-USD currency");

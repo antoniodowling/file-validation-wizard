@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
-const demoFile = (name: string): string => resolve(process.cwd(), "demo-files", name);
+const demoFile = (name: string): string => resolve(process.cwd(), "regression-fixtures", name);
 // Archived .09 files are immutable. Rebase their synthetic namespace only in-memory
 // when exercising the retained V3 browser UI; never rewrite historical fixtures.
 function v3XmlFixture(name: string, expectedMismatch = false) {

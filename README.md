@@ -13,7 +13,8 @@ Start with [the developer guide](docs/DEVELOPER_HANDOFF.md). For copy/paste inst
 | --- | --- |
 | `src/` | Editable TypeScript source, styles, catalog, parsers, and rules |
 | `readme-package/` | Generated, checked-in copy/paste deliverables for ReadMe |
-| `demo-files/` | Synthetic starter demos, regression fixtures, and stress files; see the index below |
+| `demo-files/` | Current synthetic manual demos, one per triggerable rule and mixed examples |
+| `regression-fixtures/` | Byte-preserved historical and stress fixture kits |
 | `tests/` | Unit tests and Playwright browser tests |
 | `scripts/` | ReadMe packaging, fixture generation, build provenance, and coverage exports |
 | `docs/` | Handoff instructions, file-explorer contract, accessibility follow-ups, and historical design review |
@@ -41,45 +42,13 @@ To check the retained format exports independently, run `npm test -- tests/retir
 
 ## Demo and test files
 
-Most files in `demo-files/` are regression fixtures for automated tests. Start with the examples below for a manual walkthrough. They link to existing fixtures; the larger kits remain in their original locations.
+Use [demo-files/README.md](demo-files/README.md) to select a manual demo. Only PAIN.001 V3 and NACHA Origination R2 are represented. Each profile has passing, dedicated rule-negative, warning, and mixed examples. [The manifest](demo-files/manifest.json) records exact expected findings and the two configured non-empty checks whose failures cannot be reached through the current parser pipeline.
 
-Generated fixtures use synthetic data. The BAI2 kit also preserves the public guide’s illustrative sample separately; it is not customer data or independently accepted bank conformance evidence. PASS means that the file passes the selected profile's implemented checks. These files are not approved payment instructions.
+All former demo kits, including retired and deferred formats and the historical stress files, are preserved byte-for-byte under `regression-fixtures/`. They remain available for internal regression, not customer selection. Historical coverage snapshots and original path/byte/hash evidence have not been rewritten; archived paths resolve by changing the old `demo-files/` prefix to `regression-fixtures/`.
 
-### Current manual examples
+Generated fixtures are synthetic and PASS means only that the selected implementation's checks passed. Do not submit these files as payment instructions.
 
-The public catalog offers only the profiles below. Historical fixture kits remain in the repository, but must not be presented as customer-selectable options.
-
-| Select format | Select version | Synthetic files | Scope |
-| --- | --- | --- | --- |
-| PAIN.001 | `pain.001.001.03` (V3) | [Download the synthetic V3 sample](demo-files/pain.001.001.03-pass.xml) | Shared XML parser, limited structural rules |
-| NACHA | `origination-expanded-public-2026-r2` | [PASS](demo-files/ach-candidates/origination-healthcare-pass.ach), [PASS WITH WARNINGS](demo-files/nacha-expanded/effective-weekend-warning.ach), [FAIL](demo-files/ach-candidates/origination-healthcare-missing-fail.ach), [FAIL with warning + error](demo-files/mixed-findings/nacha-r2-fail-with-warnings.ach) | 52 checks including CTX remittance and declared healthcare |
-
-Each **FAIL with warning + error** retains both findings, with the overall result FAIL. No candidate implies complete Nacha Rules conformance, real payment-purpose verification or Huntington production acceptance. An archived PAIN.001.001.09 mixed-findings case exists for direct historical regression, not current customer demonstration.
-
-### Regression fixtures
-
-Each kit covers valid inputs, specific errors, warnings, or unsupported cases. Each manifest records expected results, SHA-256 checksums and profile or rule expectations; the existing XML/ACH/stress kits also record byte counts. Use the profile named in the kit only for direct historical regression; retired formats cannot be selected in the current wizard.
-
-| Location | Files | Profile / purpose |
-| --- | ---: | --- |
-| XML files directly in `demo-files/` | 6 | PAIN.001.001.09 result presentation, malformed XML, and prerequisite handling; hashes are recorded in [synthetic provenance](tests/fixtures/synthetic-provenance.json) |
-| [nacha/](demo-files/nacha/README.md) | 69 | Original **Public specification profile (2026 review)**, retained for regression and historical comparisons |
-| [nacha-expanded/](demo-files/nacha-expanded/README.md) | 159 | **Expanded entry types — public-source candidate (2026 r1)**, retained alongside r2 |
-| [ach-candidates/](demo-files/ach-candidates/README.md) | 57 | Latest origination r2, ordinary Returns/COR, control totals, and ACK candidates; each manifest entry names its profile |
-| [bai2/](demo-files/bai2/README.md) | 22 | Huntington BAI2 candidate: 21 synthetic fixtures and one preserved public guide sample |
-| [csv-wire/](demo-files/csv-wire/README.md) | 23 | Synthetic domestic/international USD CSV Wire input, failures and unsupported scenarios; separate candidate r1 and manifest |
-| [mixed-findings/](demo-files/mixed-findings/README.md) | 2 | One PAIN.001.001.09 DEMO and one NACHA r2 candidate example, each producing FAIL with one error and one warning |
-
-The remaining PAIN.001 examples cover:
-
-- [syntax-error.xml](demo-files/pain.001.001.09-syntax-error.xml): the correct namespace with an unclosed `PmtInf` element, producing FAIL with parser-position navigation.
-- [multiple-errors.xml](demo-files/pain.001.001.09-multiple-errors.xml) and [multiple-errors-resolved.xml](demo-files/pain.001.001.09-multiple-errors-resolved.xml): a broken message container and its corrected companion. The broken file also has a blank message ID and nonnumeric transaction count, but reports only the container error until that prerequisite is valid. Descendant checks and the dependent declaration advisory are skipped. The corrected companion passes the current DEMO checks; the original preserves earlier report history.
-
-Keep all profile revisions and their fixtures. Malformed inputs, fixed-width spaces, line endings, and historical expectations are intentional; do not normalize them. The kit READMEs describe generation and comparison procedures.
-
-### Stress files
-
-The [14-file stress kit](demo-files/hnb-validator-stress-files/README.md) covers XML and EDI baselines, malformed encoding, byte limits, parser budgets, and incomplete runs. Its README lists the required profile and expected behavior for every file. It remains an immutable historical regression kit for direct archived-parser and resource-boundary tests, not a set of current selectable wizard profiles.
+Run `npm test -- tests/active-demo-files.test.ts` to validate the complete current manual suite.
 
 ## Catalog and validation profiles
 
@@ -114,7 +83,7 @@ The JavaScript bundle includes the validation worker and requires no hosted vali
 
 ## Processing safeguards
 
-The worker independently enforces the 25 MB limit. Runs have a provisional 10-second deadline and distinguish incomplete execution from a completed file FAIL. The ready-to-use files are in [demo-files/hnb-validator-stress-files/](demo-files/hnb-validator-stress-files/README.md); see [processing limits and the synthetic upload kit](docs/PROCESSING_LIMITS.md) for behavior, reproducible files, and remaining browser acceptance.
+The worker independently enforces the 25 MB limit. Runs have a provisional 10-second deadline and distinguish incomplete execution from a completed file FAIL. The ready-to-use files are in [regression-fixtures/hnb-validator-stress-files/](regression-fixtures/hnb-validator-stress-files/README.md); see [processing limits and the synthetic upload kit](docs/PROCESSING_LIMITS.md) for behavior, reproducible files, and remaining browser acceptance.
 
 See [the file explorer implementation](docs/FILE_EXPLORER.md) for coordinate semantics, location quality, full-source browsing, the legacy index budget, and the hosted acceptance boundary.
 

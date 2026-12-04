@@ -21,7 +21,7 @@ function rows(csv: string): string[][] {
   expect(quoted).toBe(false); expect(row).toEqual([]); expect(value).toBe("");
   return result;
 }
-const fixture = (path: string) => readFileSync(`demo-files/${path}`, "utf8");
+const fixture = (path: string) => readFileSync(`regression-fixtures/${path}`, "utf8");
 const schema = (run: ValidationRun, version: string): ValidationRun => ({ ...run,
   provenance: { ...run.provenance!, schemaVersion: version as RunProvenance["schemaVersion"] } });
 const baseHeaders = ["File Name", "Format", "Version", "Overall Result", "Rule ID", "Rule Result", "Severity", "Field", "Path", "Message", "Export Schema", "Row Kind", "Mode", "Profile ID", "Ruleset Revision", "Coverage Revision", "Build Revision", "Implementation Guide", "Execution Status", "Verdict", "Location", "Coverage and Exclusions"];

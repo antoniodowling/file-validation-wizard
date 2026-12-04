@@ -48,7 +48,7 @@ describe("finding line summaries", () => {
     expect(mapped(source.replaceAll("~", "~\r\n"), "edi-820-005010", "edi.segment-count").label).toBe("5");
   });
   it.each(["\n", "\r\n", "\r", ""])("maps NACHA record fields to physical lines for %j framing", (delimiter) => {
-    const source = readFileSync(resolve(process.cwd(), "demo-files/nacha/routing-check-digit-fail.ach"), "utf8").replaceAll("\n", delimiter);
+    const source = readFileSync(resolve(process.cwd(), "regression-fixtures/nacha/routing-check-digit-fail.ach"), "utf8").replaceAll("\n", delimiter);
     expect(mapped(source, "nacha-origination-expanded-public-2026-r2", "nacha.routing").label).toBe(delimiter ? "3" : "1");
   });
 

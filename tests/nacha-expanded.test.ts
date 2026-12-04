@@ -8,7 +8,7 @@ import { ctxX12Syntax } from "../src/parsers/ach-remittance";
 import { ResourceLimitError } from "../src/resource-policy";
 import { field } from "./nacha-builder";
 const pack = ORIGINATION_R2_PACK;
-const fixture = (name: string) => readFileSync(`demo-files/nacha-expanded/${name}.ach`, "utf8");
+const fixture = (name: string) => readFileSync(`regression-fixtures/nacha-expanded/${name}.ach`, "utf8");
 const run = (source: string) => validateSource("synthetic.ach", source, pack);
 const change = (source: string, row: number, from: number, to: number, value: string) => source.split("\n").map((line, i) => i === row ? field(line, from, to, value) : line).join("\n");
 const state = (source: string, id: string) => run(source).checks?.find(check => check.ruleId === `nacha.${id}`)?.state;

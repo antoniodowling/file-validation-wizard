@@ -82,17 +82,17 @@ try {
   const payroll=buildNacha([{sec:'PPD',codes:['22'],amounts:[1n],addenda:[0]}]); payroll[1]=field(payroll[1],54,63,'PAYROLLEMP');
   add('origination-payroll-suffix-pass.ach',orig,payroll.join('\n'),'PASS','Discretionary uppercase suffix.');
   payroll[1]=field(payroll[1],54,63,'PAYROLLemp'); add('origination-payroll-case-fail.ach',orig,payroll.join('\n'),'FAIL','Alphabetic suffix also follows uppercase field rule.');
-  add('origination-ctx-edifact-unsupported.ach',orig,await readFile('demo-files/nacha-expanded/ctx-edifact-unsupported.ach','utf8'),'UNSUPPORTED','Unqualified CTX payload remains explicit.');
-  await mkdir('demo-files/ach-candidates',{recursive:true});
+  add('origination-ctx-edifact-unsupported.ach',orig,await readFile('regression-fixtures/nacha-expanded/ctx-edifact-unsupported.ach','utf8'),'UNSUPPORTED','Unqualified CTX payload remains explicit.');
+  await mkdir('regression-fixtures/ach-candidates',{recursive:true});
   const manifest=[];
   for(const fixture of fixtures){
     const pack=FORMAT_PACKS.find(pack=>pack.id===fixture.profileId); if(!pack)throw new Error('Missing profile');
     const run=validateSource(fixture.name,fixture.source,pack);
     if(run.overallStatus!==fixture.expectedStatus)throw new Error(`${fixture.name}: expected ${fixture.expectedStatus}, got ${run.overallStatus}: ${JSON.stringify(run.results.filter(r=>r.outcome!=='PASS'))}`);
-    await writeFile(join('demo-files/ach-candidates',fixture.name),fixture.source);
+    await writeFile(join('regression-fixtures/ach-candidates',fixture.name),fixture.source);
     manifest.push({name:fixture.name,profileId:fixture.profileId,expectedStatus:fixture.expectedStatus,bytes:Buffer.byteLength(fixture.source),sha256:createHash('sha256').update(fixture.source).digest('hex'),explanation:fixture.explanation,expectedFindingIds:run.results.filter(r=>r.outcome!=='PASS').map(r=>r.ruleId),...(run.reportedDisposition?{reportedDisposition:run.reportedDisposition}: {})});
   }
-  await writeFile('demo-files/ach-candidates/manifest.json',JSON.stringify(manifest,null,2)+'\n');
+  await writeFile('regression-fixtures/ach-candidates/manifest.json',JSON.stringify(manifest,null,2)+'\n');
   // Historical coverage is immutable; current reports have a separate snapshot.
   await import('./export-coverage.mjs');
   console.log(`Generated ${manifest.length} synthetic candidate fixtures and current coverage.`);

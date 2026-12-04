@@ -68,7 +68,7 @@ describe("origination r2 declarations", () => {
   });
   it("preserves source-gated payload and account behavior", () => {
     for (const name of ["ctx-edifact-unsupported", "web-loan-unsupported"])
-      expect(() => parseNacha(readFileSync(`demo-files/nacha-expanded/${name}.ach`, "utf8"), pack)).toThrow(/source|qualif/i);
+      expect(() => parseNacha(readFileSync(`regression-fixtures/nacha-expanded/${name}.ach`, "utf8"), pack)).toThrow(/source|qualif/i);
   });
 });
 

@@ -22,7 +22,7 @@ describe("PAIN.001.001.09 preserved historical fixture tests", () => {
     expect(pack).toBeTruthy();
     if (!pack) return;
 
-    const path = resolve(process.cwd(), "demo-files", fileName);
+    const path = resolve(process.cwd(), "regression-fixtures", fileName);
     const run = validateSource(fileName, readFileSync(path, "utf8"), pack);
 
     expect(run.overallStatus).toBe(status);
@@ -35,7 +35,7 @@ describe("PAIN.001.001.09 preserved historical fixture tests", () => {
     if (!pack) return;
 
     const fileName = "pain.001.001.09-syntax-error.xml";
-    const source = readFileSync(resolve(process.cwd(), "demo-files", fileName), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "regression-fixtures", fileName), "utf8");
     expect(source).toContain("urn:iso:std:iso:20022:tech:xsd:pain.001.001.09");
     const run = validateSource(fileName, source, pack);
 
@@ -45,7 +45,7 @@ describe("PAIN.001.001.09 preserved historical fixture tests", () => {
   });
 
   it("suppresses misleading descendant cascades for the incorrect container fixture", () => {
-    const source = readFileSync(resolve(process.cwd(), "demo-files/pain.001.001.09-multiple-errors.xml"), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "regression-fixtures/pain.001.001.09-multiple-errors.xml"), "utf8");
     const run = validateSource("synthetic.xml", source, pack!);
     expect(run.results.filter(r => r.outcome !== "PASS").map(r => r.ruleId)).toEqual(["iso.message-container"]);
     expect(run.checks?.find(c => c.ruleId === "iso.message-id")?.state).toBe("not-evaluated");
@@ -59,7 +59,7 @@ describe("PAIN.001.001.09 preserved historical fixture tests", () => {
     if (!pack) return;
 
     const fileName = "pain.001.001.09-multiple-errors-resolved.xml";
-    const source = readFileSync(resolve(process.cwd(), "demo-files", fileName), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "regression-fixtures", fileName), "utf8");
     const run = validateSource(fileName, source, pack);
 
     expect(run.overallStatus).toBe("PASS");

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const packageFile = (name: string): string => resolve(process.cwd(), "readme-package", name);
-const demoFile = (name: string): string => resolve(process.cwd(), "demo-files", name);
+const demoFile = (name: string): string => resolve(process.cwd(), "regression-fixtures", name);
 const v3Sample = (name: string) => ({
   name: "v3-synthetic.xml",
   mimeType: "application/xml",

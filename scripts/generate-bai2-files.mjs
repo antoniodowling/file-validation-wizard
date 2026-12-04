@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const root = new URL('../demo-files/bai2/', import.meta.url);
+const root = new URL('../regression-fixtures/bai2/', import.meta.url);
 await mkdir(root, { recursive: true });
 const profile = 'huntington-bai2-public-2026-r1';
 const account = (id = '123456789', amount = 100n, details = true) => {

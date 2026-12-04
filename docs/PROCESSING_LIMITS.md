@@ -29,7 +29,7 @@ The explorer displays the full accepted source without a separate character or l
 
 ## Generate the upload kit
 
-A ready-to-use generated directory is committed at [`demo-files/hnb-validator-stress-files/`](../demo-files/hnb-validator-stress-files/README.md). It includes all 14 upload files, instructions, expected outcomes, checksums, and the initial local measurements described below.
+A ready-to-use generated directory is committed at [`regression-fixtures/hnb-validator-stress-files/`](../regression-fixtures/hnb-validator-stress-files/README.md). It includes all 14 upload files, instructions, expected outcomes, checksums, and the initial local measurements described below.
 
 From an absolute repository/worktree path, run:
 
@@ -52,7 +52,7 @@ For each manual upload, record browser/version, local versus ReadMe environment,
 
 ## Historical initial local measurements
 
-These observations predate the current ruleset-2 resource limits. The kit's [LOCAL-RESULTS.md](../demo-files/hnb-validator-stress-files/LOCAL-RESULTS.md) and JSON measurements are preserved unchanged; they are not current expected outcomes or browser acceptance.
+These observations predate the current ruleset-2 resource limits. The kit's [LOCAL-RESULTS.md](../regression-fixtures/hnb-validator-stress-files/LOCAL-RESULTS.md) and JSON measurements are preserved unchanged; they are not current expected outcomes or browser acceptance.
 
 Single-run diagnostic measurements on Node v26.5.0/macOS used the bundled worker in fresh Node worker threads, a 10-second parent watchdog, and a deliberately restricted 256 MB old-generation heap. Small baselines took 17–42 ms; 50,000 XML blocks took 175 ms, 50,000 EDI transactions 99 ms, a 5 MB EDI element 18 ms, and 250,000 extra EDI segments 92 ms. These are local observations including startup, not browser budgets.
 

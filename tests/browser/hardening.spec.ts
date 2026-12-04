@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 
-const failingXmlSample = readFileSync(resolve("demo-files/pain.001.001.09-pass.xml"), "utf8").replaceAll("pain.001.001.09", "pain.001.001.03").replace("DEMO-PASS-001", "");
+const failingXmlSample = readFileSync(resolve("regression-fixtures/pain.001.001.09-pass.xml"), "utf8").replaceAll("pain.001.001.09", "pain.001.001.03").replace("DEMO-PASS-001", "");
 
 test("generated pane reflow, sample upload, full source, focus and portable provenance", async ({ page }, info) => {
   await page.goto("/");
