@@ -24,7 +24,7 @@ describe("focused customer format catalog", () => {
       id: "origination-expanded-public-2026-r2",
       label: "ACH Origination",
       validationProfileId: "nacha-origination-expanded-public-2026-r2",
-      extensions: [".ach", ".txt"],
+      extensions: [".ach", ".nacha", ".txt"],
     }]);
     for (const code of ["CCD", "PPD", "CTX", "WEB", "TEL"]) {
       expect(searchFormatCatalog(code).map(item => item.id)).toEqual(["nacha"]);
@@ -64,7 +64,7 @@ describe("focused customer format catalog", () => {
     expect(findCatalogEntry("pain-001")?.standard).toBe("ISO 20022");
     const r2 = findCatalogVersion("nacha", "origination-expanded-public-2026-r2");
     expect(r2?.validationProfileId).toBe("nacha-origination-expanded-public-2026-r2");
-    expect(extensionList(r2?.extensions ?? [])).toBe(".ach, .txt");
+    expect(extensionList(r2?.extensions ?? [])).toBe(".ach, .nacha, .txt");
     expect(findCatalogVersion("nacha", "origination-expanded-public-2026-r1")).toBeUndefined();
     expect(findCatalogVersion("pain-001", "pain.001.001.09")).toBeUndefined();
   });

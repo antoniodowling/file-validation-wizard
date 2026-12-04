@@ -43,6 +43,16 @@ describe("format-pack release gates", () => {
     expect(ORIGINATION_R2_PACK.rules[0]?.evaluate({ source: "1", parserKind: "NACHA_FIXED" }).outcome).toBe("PASS");
   });
 
+  it("allows .nacha for all NACHA origination packs without changing returns or other formats", () => {
+    const originations = FORMAT_PACKS.filter(pack => pack.family === "NACHA");
+    expect(originations).toEqual([ORIGINATION_R2_PACK]);
+    expect(RETURNS_PACK.extensions).toEqual([".ach", ".txt"]);
+    for (const pack of originations) {
+      expect(pack.extensions).toEqual([".ach", ".nacha", ".txt"]);
+    }
+    expect(FORMAT_PACKS.find(pack => pack.id === "pain-001-03")!.extensions).toEqual([".xml"]);
+  });
+
   it("rejects an incomplete enabled production pack", () => {
     const incomplete = isoPack({ version: null, guideUrl: null, rules: [] });
     expect(formatPackReleaseErrors(incomplete)).toContain("exact version");
