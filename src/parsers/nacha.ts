@@ -166,7 +166,7 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     if (!isIat && healthcare) check("description-sec", sec === "CCD", "Healthcare descriptor SEC", "HCCLAIMPMT declares a healthcare CCD entry.", bh, 51, 63);
     const reversal = description.includes("REVERSAL");
     if (!additionalSec && upperDescription.includes("REVERSAL")) check("reversal-marker", reversal, "Reversal description", "A declared reversal must include uppercase REVERSAL within the Company Entry Description.", bh, 54, 63);
-    if (isIat) padding(bh, [[24, 38], [41, 50], [54, 63]]);
+    if (isIat) padding(bh, [[41, 50], [54, 63]]);
     else padding(bh, [[5, 20], [21, 40], [41, 50], [54, 63], [64, 69]]);
     const effective = date(slice(bh, 70, 75));
     check("effective-date", !!effective, "Effective entry date", "Effective entry date must be a real calendar date in YYMMDD format.", bh, 70, 75);
@@ -207,7 +207,7 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
       }
       if (isIat) {
         check("addenda-indicator", indicator === "1", "IAT addenda indicator", "IAT entry addenda indicator must be 1.", current, 79, 79);
-        validateIatAddenda(current, specialAddenda, check);
+        validateIatAddenda(current, specialAddenda, check, incomplete);
         return;
       }
       const entryType = entryTypeFor(slice(current, 2, 3));

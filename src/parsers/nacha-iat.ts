@@ -40,8 +40,12 @@ const REQUIRED_FIELDS: Readonly<Record<string, readonly (readonly [number, numbe
   "18": [[4, 38, "Correspondent institution name"], [39, 40, "Identification qualifier"], [41, 74, "Institution identification"], [75, 77, "Branch country"]],
 };
 const MANDATORY = ["10", "11", "12", "13", "14", "15", "16"];
-export function validateIatAddenda(entry: RecordRow, rows: readonly RecordRow[], check: IatCheck): void {
+export function validateIatAddenda(entry: RecordRow, rows: readonly RecordRow[], check: IatCheck, incomplete: (id: IatCheckId, reason: string) => void): void {
   check("addenda-count", rows.length >= 7 && rows.length <= 12 && number(slice(entry, 13, 16)) === BigInt(rows.length), "IAT addenda count", "IAT requires 7 to 12 addenda records. The declared count must equal the following addenda records.", entry, 13, 16);
+  if (rows.length < 7) {
+    incomplete("addenda-type", "At least one IAT mandatory addenda record is missing.");
+    incomplete("iat-addenda-fields", "Missing IAT mandatory addenda prevents checking all required fields.");
+  }
   let remittanceCount = 0;
   for (const [index, row] of rows.entries()) {
     const type = slice(row, 2, 3);
@@ -49,7 +53,12 @@ export function validateIatAddenda(entry: RecordRow, rows: readonly RecordRow[],
     check("addenda-type", correctType, "IAT addenda type", index < MANDATORY.length
       ? "IAT mandatory addenda types 10 through 16 must appear once each, in order."
       : "After mandatory IAT addenda, only types 17 and 18 are allowed.", row, 2, 3);
-    if (!correctType) continue;
+    if (![...MANDATORY, "17", "18"].includes(type)) {
+      incomplete("iat-addenda-fields", "An unrecognized IAT addenda type has no applicable field layout.");
+      incomplete("addenda-link", "An unrecognized IAT addenda type has no applicable linkage layout.");
+      incomplete("addenda-sequence", "An unrecognized IAT addenda type prevents complete sequence evaluation.");
+      continue;
+    }
     for (const [from, to, field] of REQUIRED_FIELDS[type] ?? []) {
       check("iat-addenda-fields", !!slice(row, from, to).trim(), field, "Populate the required IAT addenda field.", row, from, to);
     }
