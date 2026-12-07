@@ -152,7 +152,7 @@ test("opens the retained NACHA R2 profile and removes unsupported catalog format
   await page.locator("#format-search").fill("MT940");
   await expect(page.locator('#format-listbox [role="option"]')).toHaveCount(0);
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
-  await expect(page.getByText("Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Supports CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP, and IAT batches, including mixed files.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#upload-title")).toHaveText("Upload your ACH file");
   await expect(page.locator("#file-input")).toHaveAttribute("accept", ".ach,.txt");
@@ -569,7 +569,7 @@ test("NACHA R2 candidate runs locally, exports its coverage, navigates a failure
   page.on("request", request => { if (request.postData()?.includes("SYNTHETIC")) sourcePosts.push(request.url()); });
   await page.goto("/");
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
-  await expect(page.locator("#format-selection-help")).toHaveText("See the format family guide. Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
+  await expect(page.locator("#format-selection-help")).toHaveText("See the format family guide. Supports CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP, and IAT batches, including mixed files.");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("#file-input").setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await page.getByRole("button", { name: "Validate file" }).click();

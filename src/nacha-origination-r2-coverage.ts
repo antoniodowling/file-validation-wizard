@@ -1,7 +1,7 @@
 import type { CoverageRule, FormatPack } from "./types";
 
-export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.2";
-export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; origination-expanded-public-2026-r2; full Rules qualification deferred";
+export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.3";
+export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; CIE/ARC/BOC/POP/IAT public field sources reviewed 2026-12-07; origination-expanded-public-2026-r2; full Rules qualification deferred";
 export const NACHA_ORIGINATION_R2_EXCLUSIONS = Object.freeze([
   "CANDIDATE public-source implementation only; no full 2026 Rules compliance, production approval, hosted ReadMe acceptance or bank acceptance.",
   "No account validity, routing-directory membership, authorization, real purpose/eligibility, funds availability, settlement, live windows or submission.",
@@ -19,6 +19,15 @@ const STRUCTURE_SOURCE = {
 const DESCRIPTOR_SOURCE = {
   reference: "docs/ACH_ORIGINATION_R2.md; https://www.nacha.org/rules/risk-management-topics-company-entry-descriptions (effective 2026-03-20); supplied September 2026 Basic Supplement pp. 4-5 and 2026 Basic p. 92; https://www.cms.gov/regulations-and-guidance/guidance/transmittals/downloads/r1351otn.pdf (TRN structural corroboration, 2014)",
   evidence: "tests/nacha-origination-r2.test.ts; candidate structural evidence only; no business approvals or hosted acceptance",
+};
+
+const ADDITIONAL_SEC_SOURCE = {
+  reference: "docs/NACHA_SEC_EXPANSION.md; https://achdevguide.nacha.org/ach-file-overview",
+  evidence: "docs/test-files/issue-75/",
+};
+const IAT_SOURCE = {
+  reference: "https://www.nacha.org/content/international-ach-transactions-faqs; https://www.frbservices.org/resources/financial-services/fedach-services-resources/ach-faq/international-ach-transaction-iat-faq/; https://developer.gs.com/docs/services/transaction-banking/ach-file/",
+  evidence: "docs/test-files/issue-75/",
 };
 
 export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRule[] {
@@ -70,11 +79,11 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("Each batch header."),
       ENVELOPES),
     rule("sec-code",
-      "SEC is CCD, PPD, CTX, WEB or TEL and belongs to the selected profile's supported SEC list.",
+      "SEC is CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP or IAT and belongs to the supported list.",
       selected("Each batch header."),
       ENVELOPES),
     rule("batch-required",
-      "Company name, identification and entry description are populated; reversals are permitted in this revision.",
+      "Company name and identification are populated for domestic batches; all batches have an entry description. IAT header fields use their own layout.",
       "Every batch.",
       "Trusted record envelopes"),
     rule("effective-date",
@@ -102,11 +111,11 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("Each batch header, compared with preceding batch numbers."),
       ENVELOPES),
     rule("entry-required",
-      "Receiving account and name are populated, using the CTX-specific name positions when applicable.",
+      "Receiving account and required name are populated at SEC-specific positions; conversion names are optional; IAT account is at columns 40–74.",
       selected("Each entry detail record."),
       ENVELOPES),
     rule("transaction-code",
-      "Checking/savings monetary 22/27/32/37, prenote 23/28/33/38, remittance 24/29/34/39; loan 52/53/54/55.",
+      "Domestic checking/savings monetary 22/27/32/37, prenote 23/28/33/38, remittance 24/29/34/39; loan 52/53/54/55. IAT also supports GL monetary/prenote 42/43/47/48, but not loan zero-dollar remittance 54 or return/NOC code 56.",
       "Every entry; WEB/TEL loan combinations produce an unsupported run pending qualification.",
       "Trusted record envelopes"),
     rule("entry-amount",
@@ -130,7 +139,7 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("All entry details in this file; no historical/cross-file comparison."),
       ENVELOPES),
     rule("sec-transaction",
-      "Direction matches service class; TEL credit is checking/savings monetary reversal only; remittance codes are CCD/CTX only.",
+      "Direction matches service class; existing domestic restrictions remain. CIE ordinarily credits; ARC/BOC/POP ordinarily debits, with monetary reversals and mixed-batch offset handling. IAT uses its own transaction-code list.",
       "Known SEC, service class and transaction type.",
       "Trusted record envelopes; known SEC/service class/code"),
     rule("web-credit-originator",
@@ -138,7 +147,7 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("WEB credit entries only; other SECs and WEB debits are not applicable."),
       ENVELOPES),
     rule("addenda-type",
-      "Payment addenda use type 05; return/notification addenda are outside the profile.",
+      "Domestic payment addenda use type 05. IAT uses mandatory types 10–16 followed by optional 17/18. Return/notification addenda are outside the profile.",
       selected("Present addenda records; absent addenda are not applicable."),
       ENVELOPES),
     rule("addenda-indicator",
@@ -146,11 +155,11 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("Every entry, including entries without addenda."),
       ENVELOPES),
     rule("addenda-count",
-      "TEL has no addenda, CCD/PPD/WEB at most one, CTX at most 9,999; CTX declared count equals actual following addenda.",
+      "TEL/ARC/BOC/POP have no ordinary addenda; CCD/PPD/WEB/CIE at most one; CTX at most 9,999; IAT 7–12 (at most two type 17). CTX/IAT declared count equals actual following addenda.",
       selected("Every entry in its SEC context, including zero-addenda entries."),
       ENVELOPES),
     rule("addenda-sequence",
-      "Addenda sequence begins at 0001 and increases consecutively per entry.",
+      "Type-05 addenda sequence begins at 0001 and increases per entry; IAT type-17 and type-18 sequences each begin at 0001 and count records of their own type.",
       selected("Present addenda records; absent addenda are not applicable."),
       ENVELOPES),
     rule("addenda-link",
@@ -178,8 +187,8 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("Each batch with interpretable numeric amounts and supported entry directions; otherwise not evaluated."),
       `${ENVELOPES}; all batch amounts numeric and transaction directions supported`),
     rule("reserved",
-      "Batch/file control reserved fields and CTX entry reserved columns contain spaces.",
-      selected("All batch/file controls and CTX entry details."),
+      "Batch/file control reserved fields and CTX/IAT entry reserved columns contain spaces.",
+      selected("All batch/file controls and CTX/IAT entry details."),
       ENVELOPES),
     rule("file-batches",
       "File numeric batch count equals actual complete batches.",
@@ -218,12 +227,12 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       "Descriptions containing REVERSAL without regard to case; other descriptions are not applicable.",
       "Trusted record envelopes"),
     rule("reversal-transaction",
-      "Reversals are monetary; loan debit 55 requires uppercase REVERSAL; original matching and deadlines remain unverified.",
+      "Reversals are monetary; loan debit 55 requires uppercase REVERSAL.",
       "Declared reversals or code 55 with known entry types.",
       "Trusted record envelopes; known transaction type"),
     rule("remittance-required",
-      "Zero-dollar remittance and live CTX entries require addenda; prenotes do not require associated live-entry addenda.",
-      "Known remittance entry types and live CTX; other entries not applicable.",
+      "Ordinary zero-dollar remittance and live CTX entries require addenda; IAT entries require addenda under their own checks.",
+      "Known ordinary remittance entry types and live CTX; IAT addenda requirements are checked separately.",
       "Trusted record envelopes; known transaction type"),
     rule("ctx-remittance",
       "CTX X12 payload is reassembled without stripping chunk-boundary spaces; transaction sets contain BPR/BPS with envelope count/reference checks.",
@@ -241,6 +250,12 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       "Declared healthcare CCD entries require addenda and indicator 1 except prenotes.",
       "HCCLAIMPMT CCD entries with known non-prenote transaction type.",
       "Trusted record envelopes; known entry type", DESCRIPTOR_SOURCE),
+    rule("cie-identification", "CIE payer identification at columns 55–76 is not all spaces or all zeros.", "CIE entries with interpretable entry role.", ENVELOPES, ADDITIONAL_SEC_SOURCE),
+    rule("check-serial", "ARC/BOC check serial at 40–54; POP at 40–48. Not all spaces or all zeros.", "Check-conversion entries with interpretable entry role.", ENVELOPES, ADDITIONAL_SEC_SOURCE),
+    rule("check-amount-limit", "ARC/BOC/POP amount is at most $25,000.00.", "Check-conversion entries with interpretable entry role and amount.", ENVELOPES, ADDITIONAL_SEC_SOURCE),
+    rule("pop-terminal", "POP terminal city 49–52 and state 53–54 are populated.", "POP entries with interpretable entry role.", ENVELOPES, ADDITIONAL_SEC_SOURCE),
+    rule("iat-header", "IAT FX indicators, destination country, required originator identification and currency code field syntax.", "IAT batch headers.", ENVELOPES, IAT_SOURCE),
+    rule("iat-addenda-fields", "Required IAT addenda fields are populated; foreign payment amount is numeric.", "Applicable IAT addenda types 10–16 and 18.", ENVELOPES, IAT_SOURCE),
     rule("healthcare-trn",
       "Declared healthcare CCD payment addenda contain a complete reassociation TRN segment ending in tilde or backslash; payload locations are contextual; full 835 guide conformance is excluded.",
       "HCCLAIMPMT CCD non-prenotes with present type-05 addenda.",
