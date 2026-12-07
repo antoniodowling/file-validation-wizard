@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { validateWorkerRequest } from "../src/worker-request";
+import { validationRunToCsv, validationRunToJson } from "../src/csv";
 import { ORIGINATION_R2_PACK } from "../src/format-packs";
 import { parseNacha } from "../src/parsers/nacha";
 import { easternValidationDate, federalReserveHoliday } from "../src/parsers/nacha-calendar";
@@ -83,14 +85,77 @@ describe("NACHA origination R2 effective-date advisories", () => {
     expect(easternValidationDate(new Date("2026-07-04T04:00:00Z"))).toBe("2026-07-04");
   });
 
-  it("keeps invalid dates ERROR and marks dependent warnings not evaluated", () => {
-    const output = fixture("260230");
+  it.each(["260230", "27A706", "      ", "270229", "271301"])(
+    "keeps invalid date %j ERROR and marks dependent warnings not evaluated", raw => {
+    const output = fixture(raw);
     const invalidDate = output.results.find(r => r.ruleId === "nacha.effective-date");
     expect(invalidDate?.outcome).toBe("ERROR");
-    expect(invalidDate?.message).toBe("Effective entry date must be a real calendar date in YYMMDD format.");
+    expect(invalidDate?.message).toBe(`Batch 0000001: Effective Entry Date ${raw} is not a valid calendar date. Enter a valid date in YYMMDD format.`);
+    expect(invalidDate?.locator).toBe("Record 2 / Columns 70-75");
     for (const id of ["effective-weekend", "effective-holiday", "effective-past"]) {
       expect(output.results.some(r => r.ruleId === `nacha.${id}`)).toBe(false);
       expect(output.incompleteChecks?.map(c => c.ruleId)).toContain(`nacha.${id}`);
+    }
+  });
+
+  it.each([
+    ["270704", ["nacha.effective-weekend"]],
+    ["270705", ["nacha.effective-holiday"]],
+    ["261225", ["nacha.effective-holiday"]],
+    ["270619", ["nacha.effective-weekend"]],
+    ["270618", []],
+    ["260701", ["nacha.effective-past"]],
+    ["260705", ["nacha.effective-past", "nacha.effective-weekend"]],
+    ["261126", ["nacha.effective-holiday", "nacha.effective-past"]],
+    ["270706", []],
+    ["261207", []],
+    ["280229", []],
+  ] as const)("isolates the date findings for %s", (raw, expected) => {
+    const output = fixture(raw, new Date("2026-12-07T17:00:00Z"));
+    expect(output.results.filter(r => r.outcome !== "PASS").map(r => r.ruleId).sort()).toEqual([...expected].sort());
+    expect(output.results.filter(r => r.outcome !== "PASS").every(r => r.outcome === "WARNING" && r.locator === "Record 2 / Columns 70-75")).toBe(true);
+  });
+
+  it("still evaluates a valid batch after an invalid batch and retains its batch number", () => {
+    const rows = buildNacha([{}, {}]);
+    rows[1] = field(rows[1]!, 70, 75, "27A706");
+    rows[4] = field(rows[4]!, 70, 75, "260701");
+    const output = parseNacha(rows.join("\n"), ORIGINATION_R2_PACK, asOf);
+    const invalid = output.results.find(r => r.ruleId === "nacha.effective-date");
+    const past = output.results.find(r => r.ruleId === "nacha.effective-past");
+    expect(invalid?.outcome).toBe("ERROR");
+    expect(invalid?.locator).toBe("Record 2 / Columns 70-75");
+    expect(past?.outcome).toBe("WARNING");
+    expect(past?.locator).toBe("Record 5 / Columns 70-75");
+    expect(past?.message).toBe("Batch 0000002: Effective Entry Date 260701 is in the past. Confirm or update the intended settlement date.");
+    expect(output.incompleteChecks?.map(c => c.ruleId)).toContain("nacha.effective-past");
+  });
+
+  it("uses the real R2 worker and exports an invalid date without dependent findings", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-07T17:00:00Z"));
+    try {
+      const rows = buildNacha();
+      rows[1] = field(rows[1]!, 70, 75, "27A706");
+      const response = validateWorkerRequest({
+        type: "validate", fileName: "invalid-date.ach",
+        packId: ORIGINATION_R2_PACK.id,
+        bytes: new TextEncoder().encode(rows.join("\n")).buffer,
+      });
+      expect(response.type).toBe("complete");
+      if (response.type !== "complete") throw new Error("Expected completed validation");
+      const run = response.run;
+      expect(run.overallStatus).toBe("FAIL");
+      expect(run.results.filter(r => r.outcome !== "PASS").map(r => r.ruleId)).toEqual(["nacha.effective-date"]);
+      for (const id of ["effective-weekend", "effective-holiday", "effective-past"]) {
+        expect(run.checks?.find(c => c.ruleId === `nacha.${id}`)?.state).toBe("not-evaluated");
+      }
+      for (const report of [validationRunToJson(run), validationRunToCsv(run)]) {
+        expect(report).toContain("Batch 0000001: Effective Entry Date 27A706 is not a valid calendar date. Enter a valid date in YYMMDD format.");
+        expect(report).toContain("nacha.effective-date");
+      }
+    } finally {
+      vi.useRealTimers();
     }
   });
 

@@ -159,13 +159,13 @@ export function parseNacha(source: string, pack: FormatPack, validationInstant: 
     if (upperDescription.includes("REVERSAL")) check("reversal-marker", reversal, "Reversal description", "A declared reversal must include uppercase REVERSAL within the Company Entry Description.", bh, 54, 63);
     padding(bh, [[5, 20], [21, 40], [41, 50], [54, 63], [64, 69]]);
     const effectiveRaw = slice(bh, 70, 75);
+    const batchId = slice(bh, 88, 94).trim();
     const effective = date(effectiveRaw);
-    check("effective-date", !!effective, "Effective entry date", "Effective entry date must be a real calendar date in YYMMDD format.", bh, 70, 75);
-    if (effective) check("effective-weekend", ![0, 6].includes(effective.getUTCDay()), "Effective entry date", `Batch ${slice(bh, 88, 94).trim()}: Effective Entry Date ${effectiveRaw} falls on a weekend. Confirm or update the intended settlement date.`, bh, 70, 75, true);
+    check("effective-date", !!effective, "Effective entry date", `Batch ${batchId}: Effective Entry Date ${effectiveRaw} is not a valid calendar date. Enter a valid date in YYMMDD format.`, bh, 70, 75);
+    if (effective) check("effective-weekend", ![0, 6].includes(effective.getUTCDay()), "Effective entry date", `Batch ${batchId}: Effective Entry Date ${effectiveRaw} falls on a weekend. Confirm or update the intended settlement date.`, bh, 70, 75, true);
     if (!effective) incomplete("effective-weekend", "At least one batch has an invalid effective date, so its weekend check was not evaluated.");
     if (effective) {
       const effectiveDate = effective.toISOString().slice(0, 10);
-      const batchId = slice(bh, 88, 94).trim();
       // Federal Reserve holidays prevent settlement on the specified date,
       // but do not necessarily invalidate the ACH file.
       // Report a WARNING rather than an ERROR.

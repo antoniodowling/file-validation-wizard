@@ -1,0 +1,331 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`preserves 'edi-820-004010' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "3a2d75c6e7598b8bc6550f1b7fb35eee8ff72551e979b88dfdb02e6a5e75a880",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "c6e11241a00df4179fd38d052e0622df159763641ab3fd8ced3ecb3b982a7cf6",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'edi-820-004010' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "55b257e201e785aca6fb466b87aa39a171076125f7e9c318542c4ae74fbdc73d",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "1222ca7cdcc2b6d7828d6be7874eb791304d6c733d013183e5bc0a97dd2d9fbf",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'edi-820-005010' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "88542d9c2043a899d3adc37fd674ec76683d7d29749b5772051fa6a1865c8e60",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "14a15e2e3b448bf57a30034961fb6bf1a30f9132dce51c5cb4cc32cf6d280523",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'edi-820-005010' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "dfac5a94edf4a32595a3b7a966c429fba10b293a3c3fb4b70af089e540b0d2f1",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "bf283b355baff2c7f1697147dc0950019535cf3638ec142940591f9f1cfbb0f9",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'edi-820-008030' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "ced2ce5edbb077c141892d020d2cf4af92aa7342790ecb828fc51b894cda5491",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "00632258ac0990ec8d5b716d5d6cbe33bb9ba2a62ab4389b9dee99e275a41af6",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'edi-820-008030' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "4ee8df88fabd7a0ae05c97af0a0c9c7c9c60fff508f89fafb63027a0844de3fd",
+  "errors": 0,
+  "executionStatus": "UNSUPPORTED",
+  "jsonSha256": "636aac9773507e33a275b4ea3bc8440bbcd64102b2db10e0d5c31011b78c533b",
+  "verdict": null,
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-ack-pipe-1.0-candidate-r1' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "7244177399e41902d2253114dbd7c0d72cac3e45790e74db6084146c5c09b507",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "88b340fd32f3cb463f2ec97e04d9def2092ce472d9902ddc2ed8b5affac4e300",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-ack-pipe-1.0-candidate-r1' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "82fe8b8c7baf9ad6a3140d4f096dae0e95b9114e6177c77613aa8a8846639c23",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "33c2afde14393fccfa023a30088ace0127b5235d13d234fe7463de1c00b5163a",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-bai2-public-2026-r1' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "78d6bd43b2beb52794db52012682784d390f6493563c724c27c3312c7af5ac29",
+  "errors": 2,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "b64e28551b93d0968849119c945c17634dc78e4328c6ed5bbdb8b9c35755b7f2",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-bai2-public-2026-r1' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "5873fdff2ff1f3759d2e5737c17e8b9a4d6eae761da6e293a1c52d07a9cdf336",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "b24aa2cc9aef9ea189e4fc30fe50c1de01942671886842a839702724d27a414a",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-control-total-public-2026-…' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "b89e0ff1430d3cb7a2d7dd6a2c4dfd54bdca8d14ebffac1cbd46c5ed31004db2",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "bf8bde8f32c0a929d4e4af76e8da161214e4e8226a7adec44d0c492221c71965",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-control-total-public-2026-…' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "c2da1214fbfd6b616d4ef958d286fd5d1681a60bed073836b28dd16ad892cb74",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "5231bcc335bbc66fa0518856528aa66fea7d00a5a07d722b0de4a9ce4a52290c",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-csv-wire-public-2026-r1' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "0d3bf0ac5e3cac362886b31444d809ab6504d41166e90e4108e40406dce443b0",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "e31819112904541cd0156bbc7bc3691d26dbd708353abef00be5646ed398b998",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'huntington-csv-wire-public-2026-r1' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "017d7775603486d1d278c0fab72c2c421be0fe1091b4e4f1dbaa15dc1626b115",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "155aae56a6edaf2f062b1aedf15304c0523fa508a9cefb83840dec6065e176da",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "a91b2154f2f3ec7ab823c703ce98c34d032d000a9e6741d17b53f290a1aedee0",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "a80cbe34abaf5ee4a9eb7e9db3018904b6e61fb3e82dffb19b76e335cd11b8ac",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "fed1b2ed7c59456ff9b13a1b4f2b36c06e23c8a99ce0733386b4b019541de62a",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "8985d7a20cbf50c17f05bb63c37e1fb5379b7ac9ff2e7842b4a80e6bf5676d8a",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'nacha-returns-network-public-2026-r1' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "38ffe0a0059587808c54bd6da15a5e498dae40a8742efe5ea10d6e007fa06bdd",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "57b85d61346c4d8e884e4fecd688b8691a71bb39d7c75dc90c1c996f8dbb11ff",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'nacha-returns-network-public-2026-r1' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "0d941d7a6de0654375f2a8a1aa4f271055a1ac3a3492b21ae6886565543c0e42",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "ef91118f707e2d18d112c46c95509775a75ed1acd1e6b29f369907e19f7af3f1",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-03' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "e054687d0e510126556a4eac03083e1be90095cc3521afa0df7ec92d3667325f",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "510738adaa4e91c549e16e9037e493f18146dcb08e5b16fd6e68bedf00c8d989",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-03' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "b0ea2e59e75aa4f556cddcd28584745d6e9cf4e1f7f9202fc4d142e0d45314ff",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "61cf0e20afad5a42d056265152ba130aacf676dd50b85845a198d0fd6390f723",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-09' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "a4fa898184c760994624c974af9694a1bb28b2dc197a1482d20851ecef54ee3b",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "bdfbd7a5deb6399ab6b2b7be445672bc39eed20be94c68d733bdbd47cc1235be",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-09' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "f68bff59dd643165f9972bc49c88ceb1b76d39dbda727e3b4915912f5b115356",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "c58eb9f7dd33bdd57b8cf53a6a0d3b50a162450c38ce086200516c0fe18eb910",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-13' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "5e70458f3715865b6f4b631e10c5eb4adb7e36ef1a6c59b32c62956f68341dea",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "b2cfe006016234bba33da63d597383b53164db40607838a2f9db07dd54e09200",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-001-13' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "f1f6d051fb19c628073636fc4f349adfd9f829a1163e34b97be4c349bcf4eef7",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "5c4c573301160852983003b2c78dbef565bb93bb749aecf3df3f59a92b09d210",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-02' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "b11fd175b154f071c30327beb5d0b811b2b72276e13003e852f183fb74d553d8",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "6b2a65cdd1c326ada7d53d57a719677914d25b6ca09926a26779981b7c46a777",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-02' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "709685c3b59a78ee1b5d003b81cf45ef1c2867aef3abd021af4252959aac7939",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "d35e3d7f867773e272a993e08e3b5a021d7ce8dea16115a1736aa7c3315f9605",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-08' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "a13518097ec77634825c6e20621ede96e4b4f80d40a4cce31bf82d2a2b9bb2b4",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "effab9535bc2f183e551d356c28f6668a3ece820507f129fa02d8f5299a731c5",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-08' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "e930333b74a14a3b8515fb0f96b60e5976143f6180ee9afdb3ef9af2bbd180f0",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "68425b544fc03d5845ded46200396d7b1fc029664162d6d6b93ac1e73f3cc4e2",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-12' exports for the 'fail sample' 1`] = `
+{
+  "csvSha256": "c2aadc69430d6a7ee7b7a04b291827d0ab330a17028e88dbbdcb7b9cba8c536c",
+  "errors": 1,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "ce0ed2341431969dab9685ce1ee4bf25098e493c12beed3ba87e85c972385288",
+  "verdict": "FAIL",
+  "warnings": 0,
+}
+`;
+
+exports[`preserves 'pain-008-12' exports for the 'pass sample' 1`] = `
+{
+  "csvSha256": "e11b3d4959fd9f66df40f4b1cd9c00c18c00887c45a07ef3cbccc4ba1880a92f",
+  "errors": 0,
+  "executionStatus": "COMPLETED",
+  "jsonSha256": "b851d84c3e45dd2950d898a32150bfc36234fbff679b9b821dea33715589ec87",
+  "verdict": "PASS",
+  "warnings": 0,
+}
+`;
