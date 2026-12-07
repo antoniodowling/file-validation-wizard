@@ -130,10 +130,10 @@
     "schemaVersion": "4",
     "profileId": "nacha-origination-expanded-public-2026-r2",
     "messageVersion": "origination-expanded-public-2026-r2",
-    "implementationGuideRevision": "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; origination-expanded-public-2026-r2; full Rules qualification deferred",
+    "implementationGuideRevision": "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; CIE/ARC/BOC/POP/IAT public field sources reviewed 2026-12-07; origination-expanded-public-2026-r2; full Rules qualification deferred",
     "mode": "CANDIDATE",
-    "rulesetRevision": "nacha-origination-public-2026-r2.2",
-    "coverageRevision": "nacha-origination-expanded-public-2026-r2@nacha-origination-public-2026-r2.2/report-4",
+    "rulesetRevision": "nacha-origination-public-2026-r2.3",
+    "coverageRevision": "nacha-origination-expanded-public-2026-r2@nacha-origination-public-2026-r2.3/report-4",
     "coverage": [
       {
         "id": "nacha.framing",
@@ -217,7 +217,7 @@
       },
       {
         "id": "nacha.sec-code",
-        "description": "SEC is CCD, PPD, CTX, WEB or TEL and belongs to the selected profile's supported SEC list.",
+        "description": "SEC is CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP or IAT and belongs to the supported list.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each batch header.",
@@ -227,7 +227,7 @@
       },
       {
         "id": "nacha.batch-required",
-        "description": "Company name, identification and entry description are populated; reversals are permitted in this revision.",
+        "description": "Company name and identification are populated for domestic batches; all batches have an entry description. IAT header fields use their own layout.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Every batch.",
@@ -297,7 +297,7 @@
       },
       {
         "id": "nacha.entry-required",
-        "description": "Receiving account and name are populated, using the CTX-specific name positions when applicable.",
+        "description": "Receiving account and required name are populated at SEC-specific positions; conversion names are optional; IAT account is at columns 40–74.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each entry detail record.",
@@ -307,7 +307,7 @@
       },
       {
         "id": "nacha.transaction-code",
-        "description": "Checking/savings monetary 22/27/32/37, prenote 23/28/33/38, remittance 24/29/34/39; loan 52/53/54/55.",
+        "description": "Domestic checking/savings monetary 22/27/32/37, prenote 23/28/33/38, remittance 24/29/34/39; loan 52/53/54/55. IAT also supports GL monetary/prenote 42/43/47/48 and loan debit prenote 56, but not loan zero-dollar remittance 54.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Every entry; WEB/TEL loan combinations produce an unsupported run pending qualification.",
@@ -367,7 +367,7 @@
       },
       {
         "id": "nacha.sec-transaction",
-        "description": "Direction matches service class; TEL credit is checking/savings monetary reversal only; remittance codes are CCD/CTX only.",
+        "description": "Direction matches service class; existing domestic restrictions remain. CIE ordinarily credits; ARC/BOC/POP ordinarily debits, with monetary reversals and mixed-batch offset handling. IAT uses its own transaction-code list.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Known SEC, service class and transaction type.",
@@ -387,7 +387,7 @@
       },
       {
         "id": "nacha.addenda-type",
-        "description": "Payment addenda use type 05; return/notification addenda are outside the profile.",
+        "description": "Domestic payment addenda use type 05. IAT uses mandatory types 10–16 followed by optional 17/18. Return/notification addenda are outside the profile.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Present addenda records; absent addenda are not applicable.",
@@ -407,7 +407,7 @@
       },
       {
         "id": "nacha.addenda-count",
-        "description": "TEL has no addenda, CCD/PPD/WEB at most one, CTX at most 9,999; CTX declared count equals actual following addenda.",
+        "description": "TEL/ARC/BOC/POP have no ordinary addenda; CCD/PPD/WEB/CIE at most one; CTX at most 9,999; IAT 7–12 (at most two type 17). CTX/IAT declared count equals actual following addenda.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Every entry in its SEC context, including zero-addenda entries.",
@@ -417,7 +417,7 @@
       },
       {
         "id": "nacha.addenda-sequence",
-        "description": "Addenda sequence begins at 0001 and increases consecutively per entry.",
+        "description": "Type-05 addenda sequence begins at 0001 and increases per entry; IAT type-17 sequence counts only type-17 records.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Present addenda records; absent addenda are not applicable.",
@@ -487,10 +487,10 @@
       },
       {
         "id": "nacha.reserved",
-        "description": "Batch/file control reserved fields and CTX entry reserved columns contain spaces.",
+        "description": "Batch/file control reserved fields and CTX/IAT entry reserved columns contain spaces.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
-        "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). All batch/file controls and CTX entry details.",
+        "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). All batch/file controls and CTX/IAT entry details.",
         "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
         "reference": "docs/ACH_ORIGINATION_EXPANDED.md; https://achdevguide.nacha.org/ach-file-details; https://achdevguide.nacha.org/ach-file-overview; https://developer.gs.com/docs/services/transaction-banking/ach-file/; Nacha ISO mapping guide 2023-08-09; source-reviewed candidate",
         "evidence": "tests/nacha-expanded.test.ts; tests/nacha-expanded-fixtures.test.ts; demo-files/nacha-expanded/manifest.json; independent source/fixture review recorded in docs/ACH_ORIGINATION_EXPANDED.md; no business approvals or hosted acceptance"
@@ -587,20 +587,20 @@
       },
       {
         "id": "nacha.reversal-transaction",
-        "description": "Reversals are monetary; loan debit 55 requires uppercase REVERSAL; original matching and deadlines remain unverified.",
+        "description": "Reversals are monetary; domestic loan debit 55 requires uppercase REVERSAL.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
-        "applicability": "Declared reversals or code 55 with known entry types.",
+        "applicability": "Declared reversals or domestic code 55 with known entry types.",
         "prerequisite": "Trusted record envelopes; known transaction type",
         "reference": "docs/ACH_ORIGINATION_EXPANDED.md; https://achdevguide.nacha.org/ach-file-details; https://achdevguide.nacha.org/ach-file-overview; https://developer.gs.com/docs/services/transaction-banking/ach-file/; Nacha ISO mapping guide 2023-08-09; source-reviewed candidate",
         "evidence": "tests/nacha-expanded.test.ts; tests/nacha-expanded-fixtures.test.ts; demo-files/nacha-expanded/manifest.json; independent source/fixture review recorded in docs/ACH_ORIGINATION_EXPANDED.md; no business approvals or hosted acceptance"
       },
       {
         "id": "nacha.remittance-required",
-        "description": "Zero-dollar remittance and live CTX entries require addenda; prenotes do not require associated live-entry addenda.",
+        "description": "Ordinary zero-dollar remittance and live CTX entries require addenda; IAT entries require addenda under their own checks.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
-        "applicability": "Known remittance entry types and live CTX; other entries not applicable.",
+        "applicability": "Known ordinary remittance entry types and live CTX; IAT addenda requirements are checked separately.",
         "prerequisite": "Trusted record envelopes; known transaction type",
         "reference": "docs/ACH_ORIGINATION_EXPANDED.md; https://achdevguide.nacha.org/ach-file-details; https://achdevguide.nacha.org/ach-file-overview; https://developer.gs.com/docs/services/transaction-banking/ach-file/; Nacha ISO mapping guide 2023-08-09; source-reviewed candidate",
         "evidence": "tests/nacha-expanded.test.ts; tests/nacha-expanded-fixtures.test.ts; demo-files/nacha-expanded/manifest.json; independent source/fixture review recorded in docs/ACH_ORIGINATION_EXPANDED.md; no business approvals or hosted acceptance"
@@ -644,6 +644,66 @@
         "prerequisite": "Trusted record envelopes; known entry type",
         "reference": "docs/ACH_ORIGINATION_R2.md; https://www.nacha.org/rules/risk-management-topics-company-entry-descriptions (effective 2026-03-20); supplied September 2026 Basic Supplement pp. 4-5 and 2026 Basic p. 92; https://www.cms.gov/regulations-and-guidance/guidance/transmittals/downloads/r1351otn.pdf (TRN structural corroboration, 2014)",
         "evidence": "tests/nacha-origination-r2.test.ts; candidate structural evidence only; no business approvals or hosted acceptance"
+      },
+      {
+        "id": "nacha.cie-identification",
+        "description": "CIE payer identification at columns 55–76 is not all spaces or all zeros.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "CIE entries with interpretable entry role.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "docs/NACHA_SEC_EXPANSION.md; https://achdevguide.nacha.org/ach-file-overview",
+        "evidence": "docs/test-files/issue-75/"
+      },
+      {
+        "id": "nacha.check-serial",
+        "description": "ARC/BOC check serial at 40–54; POP at 40–48. Not all spaces or all zeros.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "Check-conversion entries with interpretable entry role.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "docs/NACHA_SEC_EXPANSION.md; https://achdevguide.nacha.org/ach-file-overview",
+        "evidence": "docs/test-files/issue-75/"
+      },
+      {
+        "id": "nacha.check-amount-limit",
+        "description": "ARC/BOC/POP amount is at most $25,000.00.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "Check-conversion entries with interpretable entry role and amount.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "docs/NACHA_SEC_EXPANSION.md; https://achdevguide.nacha.org/ach-file-overview",
+        "evidence": "docs/test-files/issue-75/"
+      },
+      {
+        "id": "nacha.pop-terminal",
+        "description": "POP terminal city 49–52 and state 53–54 are populated.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "POP entries with interpretable entry role.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "docs/NACHA_SEC_EXPANSION.md; https://achdevguide.nacha.org/ach-file-overview",
+        "evidence": "docs/test-files/issue-75/"
+      },
+      {
+        "id": "nacha.iat-header",
+        "description": "IAT FX indicators, destination country and currency code field syntax.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "IAT batch headers.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "https://www.nacha.org/content/international-ach-transactions-faqs; https://www.frbservices.org/resources/financial-services/fedach-services-resources/ach-faq/international-ach-transaction-iat-faq/; https://developer.gs.com/docs/services/transaction-banking/ach-file/",
+        "evidence": "docs/test-files/issue-75/"
+      },
+      {
+        "id": "nacha.iat-addenda-fields",
+        "description": "Required IAT addenda fields are populated; foreign payment amount is numeric.",
+        "ruleClass": "nacha-structure",
+        "severity": "ERROR",
+        "applicability": "Applicable IAT addenda types 10–16 and 18.",
+        "prerequisite": "nacha.framing and nacha.ascii passed; nacha.record-order passed (framing, ASCII or order errors stop downstream field evaluation)",
+        "reference": "https://www.nacha.org/content/international-ach-transactions-faqs; https://www.frbservices.org/resources/financial-services/fedach-services-resources/ach-faq/international-ach-transaction-iat-faq/; https://developer.gs.com/docs/services/transaction-banking/ach-file/",
+        "evidence": "docs/test-files/issue-75/"
       },
       {
         "id": "nacha.healthcare-trn",

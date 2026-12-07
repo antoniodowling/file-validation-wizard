@@ -1,7 +1,7 @@
 import type { CoverageRule, FormatPack } from "./types";
 
 export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.3";
-export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; origination-expanded-public-2026-r2; full Rules qualification deferred";
+export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; CIE/ARC/BOC/POP/IAT public field sources reviewed 2026-12-07; origination-expanded-public-2026-r2; full Rules qualification deferred";
 export const NACHA_ORIGINATION_R2_EXCLUSIONS = Object.freeze([
   "CANDIDATE public-source implementation only; no full 2026 Rules compliance, production approval, hosted ReadMe acceptance or bank acceptance.",
   "No account validity, routing-directory membership, authorization, real purpose/eligibility, funds availability, settlement, live windows or submission.",
@@ -231,7 +231,7 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       "Declared reversals or domestic code 55 with known entry types.",
       "Trusted record envelopes; known transaction type"),
     rule("remittance-required",
-      "Zero-dollar remittance and live CTX entries require addenda; prenotes do not require associated live-entry addenda.",
+      "Ordinary zero-dollar remittance and live CTX entries require addenda; IAT entries require addenda under their own checks.",
       "Known ordinary remittance entry types and live CTX; IAT addenda requirements are checked separately.",
       "Trusted record envelopes; known transaction type"),
     rule("ctx-remittance",
