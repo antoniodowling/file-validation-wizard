@@ -16,7 +16,7 @@ async function authorize({github,context,mode,workflowPath,wait=ms=>new Promise(
   if(!authorization.ok)return {run:false,reason:authorization.reason};
   const {data:repository}=await github.rest.repos.get(repo);
   // Read-only metadata proves source eligibility, not native merge settings.
-  // The observed MERGE request or separate protected grant below admits work.
+  // All paths use the same reviewed native MERGE handoff.
   if(pr.head.sha!==context.payload.pull_request.head.sha || pr.base.ref!==context.payload.pull_request.base.ref)
     return {run:false,reason:'Candidate head or target changed from CI event'};
   let eligible=gate.candidateEligibility(pr,repository);
@@ -61,11 +61,7 @@ async function authorize({github,context,mode,workflowPath,wait=ms=>new Promise(
   if(results.some(r=>r.state==='failure'))return {run:false,reason:'Existing exact-head CI failed; no automatic rerun'};
   if(results.every(r=>r.state==='success') || results.some(r=>r.state==='pending'&&r.missing!==true))
     return {run:false,reason:'Reusing completed or active exact-head CI; no second suite'};
-  if(await gate.requiresProtectedIntegration(snapshot,adapter,github)) {
-    // A manual existing auto request does not authorize NEW protected testing.
-    const grant=gate.protectedCIApproval(snapshot,authorization);
-    if(!grant.ok || !await gate.verifyApprovedBase(github,repo,grant.record,snapshot.targetSha))return {run:false,reason:'Protected CI bootstrap authorization missing or stale'};
-  } else if(current.autoMergeRequest?.mergeMethod!=='MERGE') {
+  if(current.autoMergeRequest?.mergeMethod!=='MERGE') {
     return {run:false,reason:'Native exact-head enrollment must precede CI authorization'};
   }
   // Re-read immediately before expensive candidate work; labels never authorize

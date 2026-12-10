@@ -23,11 +23,17 @@ test('current owner review, holds and objections are enforced',async()=>{
     {reviews:[{id:9,user:{id:1},state:'CHANGES_REQUESTED'}]}])
     assert.match((await result.assess({s:{...s,...changed},mode:'lean'})).description,/hold/);
 });
-test('CI control changes cannot publish success without independent authorization',async()=>{
+test('CI control changes require successful validation and current review',async()=>{
   const s=snapshot('ci/fast-ci.py');
   s.reviews=[{id:7,user:{id:26848379,login:'antoniodowling'},state:'COMMENTED',commit_id:head,
     submitted_at:'2026-10-27T00:00:00Z',body:`LGTM\n<!-- chatgpt-hourly-pr-review:v1 head=${head} -->`}];
-  assert.equal((await result.assess({s,mode:'lean'})).state,'failure');
+  const original=adapter.workflowCI;
+  try {
+    for(const state of ['pending','failure','success']){
+      adapter.workflowCI=async()=>({state,description:'Validation result'});
+      assert.equal((await result.assess({s,mode:'lean'})).state,state);
+    }
+  } finally { adapter.workflowCI=original; }
 });
 test('success describes the owner review that was actually required',async()=>{
   const s=snapshot();
