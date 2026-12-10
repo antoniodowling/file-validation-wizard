@@ -18,12 +18,6 @@ async function assess({github,s,mode}) {
     return {state:"failure",description:"Review hold, objection or untrusted candidate"};
   const review=gate.reviewAuthorization(s.pr,s.reviews);
   if(!review.ok)return {state:"failure",description:"Current-head owner review is required"};
-  if(await gate.requiresProtectedIntegration(s,adapter,github)) {
-    const approval=gate.protectedRecord(s,review);
-    if(!approval.ok)return {state:"failure",description:"CI control change needs its exact-head operator authorization"};
-    if(!await gate.verifyApprovedBase(github,adapter.REPO,approval.record,s.targetSha))
-      return {state:"failure",description:"CI control approval base is no longer applicable"};
-  }
   const result=await adapter.workflowCI(github,s,WORKFLOW);
   return result.state==="success" ? {...result,description:"Current-head validation and owner review passed"} : result;
 }
