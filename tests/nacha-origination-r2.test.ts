@@ -12,10 +12,10 @@ const source = (sec = "CCD", code = "22", description = "HCCLAIMPMT", payload: s
 };
 const state = (text: string, id: string) => parseNacha(text, pack).results.find(result => result.ruleId === `nacha.${id}`)?.outcome;
 describe("origination r2 declarations", () => {
-  it("covers exactly the 51 parser checks and the configured source check", () => {
+  it("covers exactly the 57 parser checks and the configured source check", () => {
     const ids = originationR2CoverageFor(pack).map(rule => rule.id);
-    expect(ids).toHaveLength(52);
-    expect(new Set(ids).size).toBe(52);
+    expect(ids).toHaveLength(58);
+    expect(new Set(ids).size).toBe(58);
     expect(new Set(ids)).toEqual(new Set([...NACHA_ORIGINATION_R2_RULE_IDS, ...pack.rules.map(rule => rule.id)]));
   });
   it("accepts declared healthcare CCD with a whole TRN and preserves payload padding", () => {

@@ -36,7 +36,7 @@ describe("format-pack release gates", () => {
   it("preserves R2 non-empty validation without selecting retired profiles", () => {
     expect(ORIGINATION_R2_PACK.identifiers).toEqual({
       kind: "NACHA_FIXED", profile: "origination-expanded-public-2026-r2",
-      secCodes: ["CCD", "PPD", "CTX", "WEB", "TEL"],
+      secCodes: ["CCD", "PPD", "CTX", "WEB", "TEL", "CIE", "ARC", "BOC", "POP", "IAT"],
     });
     expect(ORIGINATION_R2_PACK.rules.map(rule => rule.id)).toEqual(["nacha.non-empty-source"]);
     expect(ORIGINATION_R2_PACK.rules[0]?.evaluate({ source: "", parserKind: "NACHA_FIXED" }).outcome).toBe("ERROR");

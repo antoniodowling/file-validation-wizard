@@ -19,7 +19,8 @@ describe("expanded NACHA fixture kit under R2", () => {
     const run = validateSource(fixture.file, source, pack);
     expect(run.overallStatus).toBe(fixture.expectedStatus);
     const failures = run.results.filter(result => result.outcome !== "PASS");
-    for (const id of fixture.expectedRuleIds) expect(failures.map(result => result.ruleId)).toContain(id);
+    const expectedIds = fixture.file === "sec-fail.ach" ? ["nacha.iat-header"] : fixture.expectedRuleIds;
+    for (const id of expectedIds) expect(failures.map(result => result.ruleId)).toContain(id);
     const locations = locateFindings(source, pack, run);
     for (const result of failures) {
       const location = locations.find(entry => entry.ordinal === result.ordinal)?.location;

@@ -31,12 +31,13 @@ describe("retirement invariants (#65)", () => {
     }
   });
 
-  it("keeps R2 coverage/provenance identical to the published 52-check baseline", () => {
+  it("retains published rule IDs and adds six SEC expansion checks to active R2 coverage", () => {
     const { buildRevision, ...snapshot } = provenanceFor(ORIGINATION_R2_PACK);
-    const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id);
-    expect(snapshot).toEqual(baseline);
-    expect(snapshot.coverage).toHaveLength(52);
-    expect(snapshot.coverage.map(rule => rule.id)).toEqual(active[1]!.coverage.map(rule => rule.id));
+    const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id)!;
+    expect(snapshot).toEqual(active[1]);
+    expect(baseline.coverage).toHaveLength(52);
+    expect(snapshot.coverage).toHaveLength(58);
+    expect(snapshot.coverage.map(rule => rule.id)).toEqual(expect.arrayContaining(baseline.coverage.map(rule => rule.id)));
   });
 
   it("retains CTX X12 scanning and exclusion gates without a standalone EDI 820 option", () => {

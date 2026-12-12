@@ -647,7 +647,7 @@ export function mountPaymentFileValidator(app: HTMLDivElement, options: Validato
         sampleLink.rel = "noopener noreferrer";
         sampleLink.textContent = "sample file";
         if (format.id === "nacha") {
-          helper.append("See the ", guideLink, ". Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.");
+          helper.append("See the ", guideLink, ". Supports CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP, and IAT batches, including mixed files.");
         } else {
           helper.append("See the ", guideLink, " and the ", sampleLink, ".");
         }

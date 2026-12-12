@@ -31,7 +31,8 @@ export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
     Object.freeze({ id: "pain.001.001.03", label: "pain.001.001.03", extensions: XML_EXTENSIONS, validationProfileId: "pain-001-03" }),
   ]),
   entry("nacha", "Nacha Operating Rules", "ACH", "ACH Payment Instructions", [
-    "ACH", "CCD", "CCD+", "PPD", "PPD+", "CTX", "WEB", "TEL",
+    "ACH", "CCD", "CCD+", "PPD", "PPD+", "CTX", "WEB", "TEL", "CIE", "ARC", "BOC", "POP", "IAT",
+    "Customer Initiated Entry", "Accounts Receivable Entry", "Back Office Conversion", "Point of Purchase", "International ACH Transaction",
     "Nacha CCD", "Nacha PPD", "Nacha CTX", "Nacha WEB", "Nacha TEL",
     "ACH CCD", "ACH PPD", "ACH CTX", "ACH WEB", "ACH TEL",
     "Corporate Credit or Debit", "Prearranged Payment and Deposit", "Corporate Trade Exchange",

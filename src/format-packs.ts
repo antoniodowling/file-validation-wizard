@@ -117,7 +117,7 @@ export const ORIGINATION_R2_PACK: FormatPack = Object.freeze({
   identifiers: Object.freeze({
     kind: "NACHA_FIXED",
     profile: "origination-expanded-public-2026-r2",
-    secCodes: Object.freeze(["CCD", "PPD", "CTX", "WEB", "TEL"]),
+    secCodes: Object.freeze(["CCD", "PPD", "CTX", "WEB", "TEL", "CIE", "ARC", "BOC", "POP", "IAT"]),
   }),
   approval: noApprovals,
   rules: Object.freeze([Object.freeze({

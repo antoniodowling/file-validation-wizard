@@ -26,7 +26,7 @@ describe("focused customer format catalog", () => {
       validationProfileId: "nacha-origination-expanded-public-2026-r2",
       extensions: [".ach", ".txt"],
     }]);
-    for (const code of ["CCD", "PPD", "CTX", "WEB", "TEL"]) {
+    for (const code of ["CCD", "PPD", "CTX", "WEB", "TEL", "CIE", "ARC", "BOC", "POP", "IAT"]) {
       expect(searchFormatCatalog(code).map(item => item.id)).toEqual(["nacha"]);
     }
   });
