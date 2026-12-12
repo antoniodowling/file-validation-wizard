@@ -65,6 +65,29 @@ class FastRouting(unittest.TestCase):
         run, _ = self.route()
         self.assertNotEqual(run.returncode, 0)
 
+    def test_known_negative_demo_xml_is_admitted_to_fixture_tests(self):
+        path = self.root/'demo-files/pain-001-v3/negative/iso.well-formed.xml'
+        path.parent.mkdir(parents=True)
+        path.write_text('<broken>')
+        run, out = self.route()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn('fixtures=true', out)
+
+    def test_archived_stress_fixture_preserves_exact_bytes(self):
+        import hashlib
+        import json
+        path = self.root/'regression-fixtures/hnb-validator-stress-files'
+        path.mkdir(parents=True)
+        source = b'<broken>'
+        (path/'negative.xml').write_bytes(source)
+        (path/'manifest.json').write_text(json.dumps([{'name': 'negative.xml', 'sha256': hashlib.sha256(source).hexdigest()}]))
+        run, out = self.route()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn('stress=true', out)
+        (path/'negative.xml').write_bytes(b'<different>')
+        run, _ = self.route()
+        self.assertNotEqual(run.returncode, 0)
+
     def test_prose_in_ci_does_not_run_control_tests(self):
         (self.root/'ci').mkdir()
         (self.root/'ci/notes.md').write_text('notes\n')

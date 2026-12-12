@@ -12,7 +12,7 @@ trim_trailing_whitespace = true
 # Markdown may use two trailing spaces for an intentional line break.
 trim_trailing_whitespace = false
 
-[{demo-files,tests/fixtures,readme-package}/**]
+[{demo-files,regression-fixtures,tests/fixtures,readme-package}/**]
 # Preserve fixture bytes and generated artifacts; use their generators instead.
 charset = unset
 indent_style = unset
