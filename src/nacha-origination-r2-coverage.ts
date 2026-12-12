@@ -1,7 +1,7 @@
 import type { CoverageRule, FormatPack } from "./types";
 
-export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.2";
-export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; origination-expanded-public-2026-r2; full Rules qualification deferred";
+export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.4";
+export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; FedACH holiday schedule reviewed 2026-11-17; origination-expanded-public-2026-r2; full Rules qualification deferred";
 export const NACHA_ORIGINATION_R2_EXCLUSIONS = Object.freeze([
   "CANDIDATE public-source implementation only; no full 2026 Rules compliance, production approval, hosted ReadMe acceptance or bank acceptance.",
   "No account validity, routing-directory membership, authorization, real purpose/eligibility, funds availability, settlement, live windows or submission.",
@@ -30,7 +30,7 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
     id: `nacha.${id}`,
     description,
     ruleClass: id === "non-empty-source" ? "tool-policy" : "nacha-structure",
-    severity: id === "effective-weekend" ? "WARNING" : "ERROR",
+    severity: ["effective-weekend", "effective-holiday", "effective-past"].includes(id) ? "WARNING" : "ERROR",
     applicability,
     prerequisite,
     ...source,
@@ -245,5 +245,15 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       "Declared healthcare CCD payment addenda contain a complete reassociation TRN segment ending in tilde or backslash; payload locations are contextual; full 835 guide conformance is excluded.",
       "HCCLAIMPMT CCD non-prenotes with present type-05 addenda.",
       "Trusted record envelopes; known entry type and payment addenda type", DESCRIPTOR_SOURCE),
+    rule("effective-holiday",
+      "A valid weekday Effective Entry Date on one of the 11 Federal Reserve Bank holidays (including observed Monday after a Sunday fixed-date holiday) generates a WARNING. Saturday holidays do not shift to Friday; weekend dates use the existing weekend warning.",
+      "Each R2 origination batch with a valid Effective Entry Date; weekend dates do not trigger a duplicate holiday warning.",
+      "Trusted record envelopes; valid Effective Entry Date",
+      { reference: "docs/ACH_ORIGINATION_R2.md; https://www.frbservices.org/about/holiday-schedules/; https://www.nacha.org/rules/same-day-ach-moving-payments-faster-phase-2 (stale dates)", evidence: "tests/nacha-date-warnings.test.ts; deterministic synthetic calendar fixtures; candidate advisory only, no bank acceptance" }),
+    rule("effective-past",
+      "A valid Effective Entry Date before the validation calendar date generates a WARNING, not an ACH Operator rejection claim. America/New_York determines today's date only; no time-of-day comparison.",
+      "Each R2 origination batch with a valid Effective Entry Date.",
+      "Trusted record envelopes; valid Effective Entry Date; reference instant captured once per run",
+      { reference: "docs/ACH_ORIGINATION_R2.md; https://www.frbservices.org/about/holiday-schedules/; https://www.nacha.org/rules/same-day-ach-moving-payments-faster-phase-2 (stale dates)", evidence: "tests/nacha-date-warnings.test.ts; deterministic synthetic calendar fixtures; candidate advisory only, no bank acceptance" }),
   ];
 }

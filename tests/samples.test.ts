@@ -1,3 +1,4 @@
+import "./nacha-fixture-clock";
 import { expect, it } from "vitest";
 import { ALL_FORMAT_PACKS as FORMAT_PACKS } from "../src/format-packs";
 import { syntheticSample } from "../src/samples";

@@ -1,3 +1,4 @@
+import { fixtureIsPast } from "./nacha-fixture-date";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -226,7 +227,7 @@ test("ReadMe inline NACHA preset validates the mixed retained R2 fixture", async
   await expect(root.getByRole("heading", { name: "Upload your ACH file" })).toBeVisible();
   await root.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await root.getByRole("button", { name: "Validate file" }).click();
-  await expect(root.locator('[id$="results-title"]')).toHaveText("PASS");
+  await expect(root.locator('[id$="results-title"]')).toHaveText(fixtureIsPast("2026-10-15") ? "PASS WITH WARNINGS" : "PASS");
   await expect(root.locator('[id$="result-basis"]')).not.toContainText(/candidate|demo/i);
   await root.getByRole("button", { name: "Back to file" }).click();
   await root.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/routing-check-digit-fail.ach"));
@@ -299,8 +300,8 @@ test("ReadMe expanded NACHA inline and modal presets use the new candidate indep
   const root = page.locator("main > [data-payment-file-validator]");
   await root.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/mixed-entry-types-pass.ach"));
   await root.getByRole("button", { name: "Validate file" }).click();
-  await expect(root.locator('[id$="results-title"]')).toHaveText("PASS");
-  await expect(root.locator('[id$="coverage-snapshot"]')).toContainText("nacha-origination-public-2026-r2.2");
+  await expect(root.locator('[id$="results-title"]')).toHaveText(fixtureIsPast("2026-10-15") ? "PASS WITH WARNINGS" : "PASS");
+  await expect(root.locator('[id$="coverage-snapshot"]')).toContainText("nacha-origination-public-2026-r2.4");
   await expect(root.locator('[id$="coverage-snapshot"]')).not.toContainText(/candidate|demo/i);
   await page.locator("#expanded-launch").click();
   const dialog = page.getByRole("dialog", { name: "Payment File Validation Wizard" });
@@ -309,7 +310,7 @@ test("ReadMe expanded NACHA inline and modal presets use the new candidate indep
   await dialog.locator('input[type="file"]').setInputFiles(demoFile("nacha-expanded/prenote-amount-fail.ach"));
   await dialog.getByRole("button", { name: "Validate file" }).click();
   await expect(dialog.locator('[id$="results-title"]')).toHaveText("FAIL");
-  await expect(root.locator('[id$="results-title"]')).toHaveText("PASS");
+  await expect(root.locator('[id$="results-title"]')).toHaveText(fixtureIsPast("2026-10-15") ? "PASS WITH WARNINGS" : "PASS");
   await page.keyboard.press("Escape"); await expect(dialog).toHaveCount(0);
 });
 

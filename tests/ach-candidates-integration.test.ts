@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fixtures from "../demo-files/ach-candidates/manifest.json";
 
 import activeSnapshots from "./current-coverage";
@@ -14,6 +14,9 @@ import { locateFindings } from "../src/finding-locations";
 const packs = [ORIGINATION_R2_PACK, RETURNS_PACK, CONTROL_TOTAL_PACK, ACK_PACK];
 const source = (name: string) => readFileSync(`demo-files/ach-candidates/${name}`, "utf8");
 describe("integrated ACH candidate revisions", () => {
+  // Keep historical synthetic fixture verdicts stable despite the new live past-date advisory.
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-10-14T12:00:00Z")); });
+  afterEach(() => vi.useRealTimers());
   it.each(fixtures)("validates $name against its declared profile with pinned synthetic bytes", fixture => {
     const text = source(fixture.name);
     expect(Buffer.byteLength(text)).toBe(fixture.bytes);

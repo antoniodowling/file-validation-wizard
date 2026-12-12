@@ -1,3 +1,4 @@
+import "./nacha-fixture-clock";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";

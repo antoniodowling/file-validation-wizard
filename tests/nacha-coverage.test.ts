@@ -28,7 +28,7 @@ it("keeps the R2 public-source provenance and scope exclusions", () => {
   const provenance = provenanceFor(pack);
   expect(provenance.mode).toBe("CANDIDATE");
   expect(provenance.rulesetRevision).toBe(NACHA_ORIGINATION_R2_REVISION);
-  expect(provenance.coverageRevision).toBe(`${pack.id}@nacha-origination-public-2026-r2.2/report-4`);
+  expect(provenance.coverageRevision).toBe(`${pack.id}@nacha-origination-public-2026-r2.4/report-4`);
   expect(provenance.implementationGuideRevision).toContain("excerpts reviewed 2026-10-14");
   expect(provenance.implementationGuideRevision).toContain("full Rules qualification deferred");
   expect(provenance.exclusions).toEqual(NACHA_ORIGINATION_R2_EXCLUSIONS);
