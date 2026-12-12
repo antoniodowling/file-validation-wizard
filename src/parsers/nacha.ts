@@ -1,5 +1,7 @@
 import { UnsupportedInputError } from "../resource-policy";
 import { ACH_ENTRY_TYPES } from "./nacha-entry-types";
+import { isAdditionalSec, validateAdditionalSecBatch, type R2SecEntry } from "./nacha-r2-additional-sec";
+import { iatEntryType, validateIatHeader, validateIatAddenda } from "./nacha-iat";
 import { ctxX12Syntax } from "./ach-remittance";
 import { frameFixedRecords, totals, slice, digits, number, HASH_MOD, date, routingPrefix, routing, type RecordRow } from "./fixed-record";
 import type { FindingLocation, FormatPack, RuleOutcome, RuleResult } from "../types";
@@ -22,6 +24,7 @@ const IDS = [
   "file-batches", "file-blocks", "file-count", "file-hash", "file-debit", "file-credit",
   "field-padding", "reversal-marker", "reversal-transaction", "remittance-required", "ctx-remittance",
   "description-case", "description-sec", "healthcare-addenda", "healthcare-trn",
+  "cie-identification", "check-serial", "check-amount-limit", "pop-terminal", "iat-header", "iat-addenda-fields",
 ] as const;
 export const NACHA_ORIGINATION_R2_RULE_IDS: readonly string[] = Object.freeze(IDS.map(id => `nacha.${id}`));
 type Id = typeof IDS[number];
@@ -40,6 +43,7 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     "addenda-type", "addenda-sequence", "addenda-link", "web-credit-originator",
     "reversal-marker", "reversal-transaction", "remittance-required", "ctx-remittance",
     "description-case", "description-sec", "healthcare-addenda", "healthcare-trn",
+    "cie-identification", "check-serial", "check-amount-limit", "pop-terminal", "iat-header", "iat-addenda-fields",
   ]);
   const incomplete = (id: Id, reason = "At least one applicable or potentially applicable entry has an uninterpretable prerequisite."): void => {
     conditionalAbsent.delete(id);
@@ -135,15 +139,22 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     const bc = batch.control;
     const sec = slice(bh, 51, 53);
     const service = slice(bh, 2, 4);
-    if (!["CCD", "PPD", "CTX", "WEB", "TEL"].includes(sec) || !supported.includes(sec)) {
+    const secKnown = supported.includes(sec) && (["CCD", "PPD", "CTX", "WEB", "TEL", "IAT"].includes(sec) || isAdditionalSec(sec));
+    const additionalSec = secKnown && isAdditionalSec(sec) ? sec : null;
+    const isIat = secKnown && sec === "IAT";
+    const entryTypeFor = (code: string) => isIat ? iatEntryType(code) : ACH_ENTRY_TYPES[code];
+    if (!secKnown) {
       incomplete("web-credit-originator");
       incomplete("remittance-required");
       incomplete("ctx-remittance");
     }
     check("service-class", ["200", "220", "225"].includes(service), "Service class", "Ordinary origination uses service class 200, 220, or 225.", bh, 2, 4);
-    check("sec-code", ["CCD", "PPD", "CTX", "WEB", "TEL"].includes(sec) && supported.includes(sec), "Standard entry class", "This profile supports only CCD, PPD, CTX, WEB, and TEL batches.", bh, 51, 53);
-    required(bh, 5, 20, "batch-required", "Company name");
-    required(bh, 41, 50, "batch-required", "Company identification");
+    check("sec-code", secKnown, "Standard entry class", "Supported SEC codes are CCD, PPD, CTX, WEB, TEL, CIE, ARC, BOC, POP, and IAT.", bh, 51, 53);
+    if (isIat) validateIatHeader(bh, check);
+    else {
+      required(bh, 5, 20, "batch-required", "Company name");
+      required(bh, 41, 50, "batch-required", "Company identification");
+    }
     required(bh, 54, 63, "batch-required", "Company entry description");
     const description = slice(bh, 54, 63);
     const upperDescription = description.toUpperCase();
@@ -151,11 +162,12 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     const purchase = upperDescription.includes("PURCHASE");
     const healthcare = upperDescription === "HCCLAIMPMT";
     const markers = ["ACCTVERIFY", "PAYROLL", "PURCHASE", "RETRY PYMT", "REVERSAL", "RETURN FEE", "RECLAIM", "NONSETTLED", "AUTOENROLL", "REDEPCHECK", "NO CHECK", "HCCLAIMPMT"];
-    for (const marker of markers) if (upperDescription.includes(marker)) check("description-case", description === upperDescription && (marker === "PAYROLL" ? description.startsWith(marker) : description.includes(marker)), "Company entry description case", "Declared standardized description fields must use uppercase letters, including suffixes. PAYROLL occupies the leftmost seven columns and permits three discretionary suffix characters.", bh, 54, 63);
-    if (healthcare) check("description-sec", sec === "CCD", "Healthcare descriptor SEC", "HCCLAIMPMT declares a healthcare CCD entry.", bh, 51, 63);
+    for (const marker of markers) if ((!isIat || marker === "REVERSAL") && upperDescription.includes(marker)) check("description-case", description === upperDescription && (marker === "PAYROLL" ? description.startsWith(marker) : description.includes(marker)), "Company entry description case", "Declared standardized description fields must use uppercase letters, including suffixes. PAYROLL occupies the leftmost seven columns and permits three discretionary suffix characters.", bh, 54, 63);
+    if (!isIat && healthcare) check("description-sec", sec === "CCD", "Healthcare descriptor SEC", "HCCLAIMPMT declares a healthcare CCD entry.", bh, 51, 63);
     const reversal = description.includes("REVERSAL");
-    if (upperDescription.includes("REVERSAL")) check("reversal-marker", reversal, "Reversal description", "A declared reversal must include uppercase REVERSAL within the Company Entry Description.", bh, 54, 63);
-    padding(bh, [[5, 20], [21, 40], [41, 50], [54, 63], [64, 69]]);
+    if (!additionalSec && upperDescription.includes("REVERSAL")) check("reversal-marker", reversal, "Reversal description", "A declared reversal must include uppercase REVERSAL within the Company Entry Description.", bh, 54, 63);
+    if (isIat) padding(bh, [[41, 50], [54, 63]]);
+    else padding(bh, [[5, 20], [21, 40], [41, 50], [54, 63], [64, 69]]);
     const effective = date(slice(bh, 70, 75));
     check("effective-date", !!effective, "Effective entry date", "Effective entry date must be a real calendar date in YYMMDD format.", bh, 70, 75);
     if (effective) check("effective-weekend", ![0, 6].includes(effective.getUTCDay()), "Effective entry date", "The effective entry date falls on a weekend. Confirm ACH processing dates and handling with the ODFI; this check does not determine a cutoff or holiday calendar.", bh, 70, 75, true);
@@ -176,6 +188,8 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     let batchHashKnown = true;
     let previousTrace = 0n;
     let current: RecordRow | undefined;
+    const additionalEntries: R2SecEntry[] = [];
+    let specialAddenda: RecordRow[] = [];
     let addenda = 0;
     let payload: string[] = [];
     let payloadRows: RecordRow[] = [];
@@ -187,7 +201,16 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     const finishEntry = (): void => {
       if (!current) return;
       const indicator = slice(current, 79, 79);
-      const entryType = ACH_ENTRY_TYPES[slice(current, 2, 3)];
+      if (additionalSec) {
+        additionalEntries.push({ entry: current, addenda: specialAddenda });
+        return;
+      }
+      if (isIat) {
+        check("addenda-indicator", indicator === "1", "IAT addenda indicator", "IAT entry addenda indicator must be 1.", current, 79, 79);
+        validateIatAddenda(current, specialAddenda, check, incomplete);
+        return;
+      }
+      const entryType = entryTypeFor(slice(current, 2, 3));
       if (!entryType) {
         incomplete("remittance-required");
         if (sec === "CTX") incomplete("ctx-remittance");
@@ -219,45 +242,59 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
       bt.count += 1n;
       if (row.text[0] === "7") {
         addenda += 1;
+        if (additionalSec || isIat) {
+          specialAddenda.push(row);
+          continue;
+        }
         if (sec === "CTX" || (healthcare && sec === "CCD")) { payload.push(slice(row, 4, 83)); if (payloadRows.length < 33) payloadRows.push(row); payloadKnown = payloadKnown && slice(row, 2, 3) === "05"; }
         check("addenda-type", slice(row, 2, 3) === "05", "Addenda type", "Only payment-related addenda type 05 is supported; return and notification addenda are outside this profile.", row, 2, 3);
         check("addenda-sequence", number(slice(row, 84, 87)) === BigInt(addenda), "Addenda sequence", "Addenda sequence must begin at 0001 and increase consecutively for each entry.", row, 84, 87);
         check("addenda-link", !!current && digits(slice(row, 88, 94)) && slice(row, 88, 94) === slice(current, 88, 94), "Addenda entry sequence", "Addenda entry sequence must match the final seven digits of its preceding entry trace.", row, 88, 94);
         continue;
       }
-      finishEntry(); current = row; addenda = 0; payload = []; payloadRows = []; payloadKnown = true;
+      finishEntry(); current = row; addenda = 0; specialAddenda = []; payload = []; payloadRows = []; payloadKnown = true;
       const code = slice(row, 2, 3);
-      const entryType = ACH_ENTRY_TYPES[code];
+      const entryType = entryTypeFor(code);
       if (entryType?.loan && ["WEB", "TEL"].includes(sec)) throw new UnsupportedInputError("Loan account combinations with WEB/TEL are not source-qualified in this candidate. No format verdict is issued.");
       const credit = entryType?.direction === "credit";
       const debit = entryType?.direction === "debit";
-      check("transaction-code", credit || debit, "Transaction code", "Use a supported checking/savings/loan monetary, prenote or remittance transaction code. Return/NOC codes are outside origination.", row, 2, 3);
-      const secKnown = ["CCD", "PPD", "CTX", "WEB", "TEL"].includes(sec) && supported.includes(sec);
-      if (entryType && secKnown && ["200", "220", "225"].includes(service)) {
+      check("transaction-code", credit || debit, "Transaction code", isIat ? "Use a supported IAT origination transaction code." : "Use a supported checking/savings/loan monetary, prenote or remittance transaction code. Return/NOC codes are outside origination.", row, 2, 3);
+      if (isIat && entryType && ["200", "220", "225"].includes(service)) {
+        check("sec-transaction", (service !== "220" || credit) && (service !== "225" || debit), "SEC and service class transaction", "IAT transaction direction must match the batch service class.", row, 2, 3);
+      } else if (!additionalSec && !isIat && entryType && secKnown && ["200", "220", "225"].includes(service)) {
         check("sec-transaction", (service !== "220" || credit) && (service !== "225" || debit) &&
           (sec !== "TEL" || debit || (reversal && entryType.kind === "monetary" && !entryType.loan)) &&
           (entryType.kind !== "remittance" || ["CCD", "CTX"].includes(sec)) &&
           (!entryType.loan || ["CCD", "CTX", "PPD"].includes(sec)),
           "SEC and service class transaction", "Direction must match service class. Zero-dollar remittance is CCD/CTX only; loan types are qualified here only for CCD/CTX/PPD. TEL credits are checking/savings monetary reversals only.", row, 2, 3);
       }
-      else incomplete("sec-transaction", "At least one entry lacks a known SEC, service class or transaction type for this check.");
-      if (payroll || purchase) {
+      else if (!additionalSec) incomplete("sec-transaction", "At least one entry lacks a known SEC, service class or transaction type for this check.");
+      if (!isIat && (payroll || purchase)) {
         if (entryType && secKnown) check("description-sec", payroll ? sec === "PPD" && entryType.direction === "credit" : ["WEB", "TEL"].includes(sec) && entryType.direction === "debit", "Declared descriptor SEC and direction", "Declared PAYROLL is a PPD credit; declared PURCHASE is a WEB or permitted TEL debit. Purpose and TEL standing authorization cannot be established from this file.", row, 2, 3);
         else incomplete("description-sec");
       }
-      if (reversal || code === "55") {
+      if (!additionalSec && (reversal || code === "55")) {
         if (entryType) check("reversal-transaction", reversal && entryType.kind === "monetary", "Reversal entry type", "Reversal entries must be monetary and loan debit 55 requires the REVERSAL description. Original matching, purpose and deadlines are unverified.", row, 2, 3);
         else incomplete("reversal-transaction");
       }
-      if (sec === "WEB" && !entryType) incomplete("web-credit-originator");
-      required(row, 13, 29, "entry-required", "Receiving account");
-      required(row, sec === "CTX" ? 59 : 55, sec === "CTX" ? 74 : 76, "entry-required", "Receiving name");
-      if (sec === "CTX") reserved(row, 75, 76);
-      if (sec === "WEB" && credit) required(row, 40, 54, "web-credit-originator", "WEB credit originator name");
-      padding(row, [[13, 29], [40, 54], [sec === "CTX" ? 59 : 55, sec === "CTX" ? 74 : 76], [77, 78]]);
       const amount = number(slice(row, 30, 39));
-      if (entryType) check("entry-amount", amount !== null && (entryType.kind !== "monetary" ? amount === 0n : amount > 0n), "Entry amount", "Monetary entries require positive integer cents; prenotes and remittance-only codes require exactly zero cents in the ten-digit amount field.", row, 30, 39);
-      else incomplete("entry-amount", "At least one entry has an unknown transaction type, so its type-specific amount requirement was not evaluated.");
+      if (isIat) {
+        reserved(row, 17, 29);
+        reserved(row, 75, 76);
+        required(row, 40, 74, "entry-required", "IAT receiving account");
+        padding(row, [[40, 74]]);
+      } else if (!additionalSec) {
+        if (sec === "WEB" && !entryType) incomplete("web-credit-originator");
+        required(row, 13, 29, "entry-required", "Receiving account");
+        required(row, sec === "CTX" ? 59 : 55, sec === "CTX" ? 74 : 76, "entry-required", "Receiving name");
+        if (sec === "CTX") reserved(row, 75, 76);
+        if (sec === "WEB" && credit) required(row, 40, 54, "web-credit-originator", "WEB credit originator name");
+        padding(row, [[13, 29], [40, 54], [sec === "CTX" ? 59 : 55, sec === "CTX" ? 74 : 76], [77, 78]]);
+      }
+      if (!additionalSec) {
+        if (entryType) check("entry-amount", amount !== null && (entryType.kind !== "monetary" ? amount === 0n : amount > 0n), "Entry amount", "Monetary entries require positive integer cents; prenotes and remittance-only codes require exactly zero cents in the ten-digit amount field.", row, 30, 39);
+        else incomplete("entry-amount", "At least one entry has an unknown transaction type, so its type-specific amount requirement was not evaluated.");
+      }
       if (amount === null || (!credit && !debit)) batchAmountsKnown = false;
       if (amount !== null) { if (credit) bt.credit += amount; if (debit) bt.debit += amount; }
       const rdfi = slice(row, 4, 12);
@@ -274,6 +311,7 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
       traces.add(trace);
     }
     finishEntry();
+    if (additionalSec) validateAdditionalSecBatch(additionalSec, { header: bh, entries: additionalEntries }, { check, incomplete });
     check("batch-mirror", slice(bc, 2, 4) === service && slice(bc, 45, 54) === slice(bh, 41, 50) && slice(bc, 80, 94) === slice(bh, 80, 94), "Batch control identifiers", "Batch control must mirror service class, company identification, originating DFI, and batch number from its header.", bc, 2, 94);
     reserved(bc, 74, 79);
     for (const [id, from, to, expected] of [["batch-count", 5, 10, bt.count], ["batch-hash", 11, 20, bt.hash], ["batch-debit", 21, 32, bt.debit], ["batch-credit", 33, 44, bt.credit]] as const)
