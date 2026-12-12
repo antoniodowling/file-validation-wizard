@@ -1,8 +1,5 @@
 name: Trusted documentation merge policy
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited, labeled, unlabeled, closed]
   workflow_run:
     workflows: [Review activity, Validate handoff]
     types: [completed]

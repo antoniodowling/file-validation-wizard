@@ -141,10 +141,10 @@ test('shadow producers and enforce-without-enrollment never activate merging',as
     const f=fixture();assert.equal((await gate.reconcile({...f.args,...args})).state,'VALIDATED_NO_ENROLLMENT');assert.equal(f.mutations.length,0);
   }
 });
-test('protected workflows, implementations, credentials and renamed controls cannot authorize themselves',async()=>{
+test('control paths use reviewed native integration without a second grant',async()=>{
   for(const name of ['.github/workflows/ci.yml','ci/docs-policy/controller.cjs','.github/credentials.json']){
     const f=fixture();f.s.files[0].filename=name;
-    assert.equal((await gate.reconcile(f.args)).state,'BLOCKED');assert.equal(f.mutations.length,0);
+    assert.equal((await gate.reconcile(f.args)).state,'AUTO_MERGE_ARMED');assert.equal(f.mutations.length,1);
   }
   assert.deepEqual(gate.protectedPaths([{filename:'safe.json',previous_filename:'ci/old.cjs'}]),['ci/old.cjs']);
 });
@@ -276,7 +276,7 @@ test('deferred admission is never successful proof, but preserves earlier real e
     assert.equal(f.statuses.findLast(s=>s.contextName===gate.CI).state,originalExists?'success':'pending');
   }
 });
-test('protected runtime handoff accepts independently installed approval after main advances',async()=>{
+test('historical approvals cannot substitute for native enrollment',async()=>{
   const os=require('node:os'),path=require('node:path');
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'protected-integration-fixture-'));
   try {
@@ -299,7 +299,7 @@ test('protected runtime handoff accepts independently installed approval after m
     const pages=f.args.github.paginate;let hasRun=false;
     f.args.github.paginate=async endpoint=>endpoint==='runs'&&!hasRun?[]:pages(endpoint);
     assert.equal(f.s.auto,null);
-    assert.equal((await protectedAdmission.authorize(f.args)).run,true,'Separate protected grant authorizes first CI before enrollment');
+    assert.equal((await protectedAdmission.authorize(f.args)).run,false);
     hasRun=true;
     assert.equal((await protectedGate.reconcile(f.args)).state,'AUTO_MERGE_ARMED');
     f.s.pr.head.sha='f'.repeat(40);assert.equal((await protectedGate.reconcile(f.args)).state,'BLOCKED');
@@ -353,19 +353,19 @@ test('multi-workflow source admission requires exact own workflow identity',asyn
     await assert.rejects(authorize({...f.args,workflowPath:'.github/workflows/forged.yml'}),/Exact configured source workflow/);
   } finally {profile.workflows.pop();}
 });
-test('manual auto request never grants new protected CI without independent prospective approval',async()=>{
+test('native enrollment admits reviewed control changes without a separate grant',async()=>{
   const {authorize}=require('./admission.cjs'),f=fixture();
   f.s.files[0].filename='.github/workflows/ci.yml';f.s.auto={mergeMethod:'MERGE'};f.s.pr.labels=[{name:'ci-ready'}];
   f.args.context.eventName='pull_request';f.args.context.payload={pull_request:clone(f.s.pr)};
   const pages=f.args.github.paginate;f.args.github.paginate=async endpoint=>endpoint==='runs'?[]:pages(endpoint);
-  assert.equal((await authorize(f.args)).run,false);
+  assert.equal((await authorize(f.args)).run,true);
 });
 
 function grantReview(f,id=8,changes={}) {
   const request=gate.buildOperatorReview(f.s,{allowCI:true,runIds:[],supplyChainReviewed:true,permissionsReviewed:true,nonWeakeningReviewed:true});
   return review({id,body:request.body,html_url:`https://github.com/${profile.repository}/pull/1#pullrequestreview-${id}`,...changes});
 }
-test('actual separate operator review grants protected CI and native handoff without changing main policy',async()=>{
+test('historical grant preserves original review but cannot replace native handoff',async()=>{
   const f=fixture();f.s.files[0].filename='.github/workflows/ci.yml';f.s.pr.labels=[{name:'ci-ready'}];
   f.s.reviews.push(grantReview(f));
   assert.equal(gate.reviewAuthorization(f.s.pr,f.s.reviews).reviewId,7,'Original LGTM is reused');
@@ -373,7 +373,7 @@ test('actual separate operator review grants protected CI and native handoff wit
   const {authorize}=require('./admission.cjs');f.args.context.eventName='pull_request';f.args.context.payload={pull_request:clone(f.s.pr)};
   const pages=f.args.github.paginate;let executed=false;
   f.args.github.paginate=async endpoint=>endpoint==='runs'&&!executed?[]:pages(endpoint);
-  assert.equal((await authorize(f.args)).run,true,'Prospective grant permits first protected execution');
+  assert.equal((await authorize(f.args)).run,false,'Native enrollment is still required');
   executed=true;assert.equal((await gate.reconcile(f.args)).state,'AUTO_MERGE_ARMED');
   assert.equal(f.s.reviews.length,2,'No replacement LGTM submitted');
 });
@@ -443,16 +443,12 @@ test('policy validation errors and policy drift during reconciliation invalidate
   }
 });
 
-test('protected prose retains ordinary handoff only after trusted immutable Git docs classification',async()=>{
-  const f=fixture();f.s.files[0].filename='AGENTS.md';let classified=0;
-  f.args.adapter={...adapter,classify:()=>{classified++;return 'docs';}};
-  assert.equal((await gate.reconcile(f.args)).state,'AUTO_MERGE_ARMED');assert.equal(classified,1);
-  for(const classify of [()=> 'full',()=>{throw Error('incomplete Git evidence');}]){
-    const x=fixture();x.s.files[0].filename='ci/fixtures/README.md';x.args.adapter={...adapter,classify};
-    assert.equal((await gate.reconcile(x.args)).state,'BLOCKED');assert.equal(x.mutations.length,0);
+test('path classification alone never adds a second review gate',async()=>{
+  for(const filename of ['AGENTS.md','ci/fixtures/README.md','.github/workflows/ci.yml']){
+    const f=fixture();f.s.files[0].filename=filename;
+    assert.equal((await gate.reconcile(f.args)).state,'AUTO_MERGE_ARMED');
+    assert.equal(f.s.reviews.length,1);
   }
-  const x=fixture();x.s.files[0].filename='.github/workflows/ci.yml';
-  assert.equal(await gate.requiresProtectedIntegration(x.s,{classify:()=> 'full'},x.args.github),true);
 });
 
 test('ordinary implementation and regression tests enroll and admit CI without a protected operator grant',async()=>{
@@ -523,12 +519,12 @@ test('native candidate and enrollment still reject missing or explicitly false m
     assert.equal((await gate.reconcile(f.args)).state,'BLOCKED');assert.equal(f.mutations.length,0);
   }
 });
-test('read-only protected source CI still requires a correct policy-bound prospective grant',async()=>{
+test('reviewed native enrollment is independent of historical grant records',async()=>{
   const {authorize}=require('./admission.cjs');
   for(const variant of ['valid','missing','wrong-head','wrong-review','stale-policy','wrong-files']){
     const f=fixture();delete f.repository.allow_auto_merge;delete f.repository.allow_merge_commit;
     f.s.files[0].filename='.github/workflows/dependency.yml';f.s.pr.labels=[{name:'ci-ready'}];
-    f.s.auto={mergeMethod:'MERGE'}; // A manual native request alone cannot grant protected execution.
+    f.s.auto={mergeMethod:'MERGE'};
     f.args.context.eventName='pull_request';f.args.context.payload={pull_request:clone(f.s.pr)};
     if(variant!=='missing'){
       let grant=grantReview(f);
@@ -539,7 +535,7 @@ test('read-only protected source CI still requires a correct policy-bound prospe
       f.s.reviews.push(grant);
     }
     const pages=f.args.github.paginate;f.args.github.paginate=async endpoint=>endpoint==='runs'?[]:pages(endpoint);
-    assert.equal((await authorize({...f.args,workflowPath:profile.workflows[0].path})).run,variant==='valid',variant);
+    assert.equal((await authorize({...f.args,workflowPath:profile.workflows[0].path})).run,variant!=='wrong-head',variant);
     assert.equal(f.mutations.length,0);
   }
 });

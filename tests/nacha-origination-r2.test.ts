@@ -49,10 +49,20 @@ describe("origination r2 declarations", () => {
       ["0000001", "0000000"],
       ["INVALID"],
     ]) expect(state(numberedBatches(numbers), "batch-number"), numbers.join(",")).toBe("ERROR");
-    const badMirror = numberedBatches(["0000000"]).split("\n");
-    badMirror[3] = field(badMirror[3]!, 88, 94, "0000001");
-    const mismatch = parseNacha(badMirror.join("\n"), pack);
-    expect(mismatch.results.find(rule => rule.ruleId === "nacha.batch-mirror")?.outcome).toBe("ERROR");
+  });
+  it("reports only number and mirror errors for a batch sequence with both defects", () => {
+    const rows = numberedBatches(["0000000", "0000002", "0000002", "0000001", "INVALID"]).split("\n");
+    const firstControl = rows.findIndex(row => row[0] === "8");
+    rows[firstControl] = field(rows[firstControl]!, 88, 94, "0000001");
+    const run = validateSource("synthetic-invalid.ach", rows.join("\n"), pack);
+    expect(run.overallStatus).toBe("FAIL");
+    expect(run.errorCount).toBe(2);
+    expect(run.warningCount).toBe(0);
+    expect(run.results.filter(rule => rule.outcome === "ERROR").map(rule => rule.ruleId).sort()).toEqual([
+      "nacha.batch-mirror",
+      "nacha.batch-number",
+    ]);
+    expect(run.results.find(rule => rule.ruleId === "nacha.batch-number")?.message).toContain("3 violations");
   });
   it("accepts declared healthcare CCD with a whole TRN and preserves payload padding", () => {
     const text = source();

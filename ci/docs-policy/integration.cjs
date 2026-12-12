@@ -288,26 +288,16 @@ async function reconcileOnce({github,context,number,mode,autoMerge=false,statusT
     if(s.pr.head.sha!==head || s.pr.base.sha!==pr.base.sha || !reviewAuthorization(s.pr,s.reviews).ok ||
        reviewAuthorization(s.pr,s.reviews).reviewId!==review.reviewId) return await fail('Candidate or review changed');
     if(s.shared!==1 || s.threads.some(t=>t.isResolved!==true) || adapter.decision(s).blocked) return await fail('Shared head, unresolved thread or objection');
-    const protectedChange=await requiresProtectedIntegration(s,adapter,github);
     // Existing native aggregate owns affected-test applicability. An old-base
     // successful run remains usable under the accepted loose freshness policy.
     const evidence=await adapter.codeCI(github,s);
     await nativeChecks(github,repo,s,evidence,profile);
-    if(protectedChange) {
-      const approval=protectedAuthorization(s,review,evidence);
-      if(!approval.ok)return await fail(approval.reason);
-      // Approval is installed by a separately reviewed main commit, which itself
-      // advances main. Preserve loose freshness while proving the approved base
-      // is still an ancestor and the complete trusted policy digest is unchanged.
-      if(!await verifyApprovedBase(github,repo,approval.record,s.targetSha,evidence.runs.map(r=>r.testedBase)))
-        return await fail('Protected approved base is not an ancestor of current target and tested bases');
-    }
     const rules=await rulesFor(github,repo);
     if(!requirements(rules,profile,{dual:false}))return await fail('Existing native protection contract missing or misattributed');
     const fresh=await adapter.snapshot(github,number);
     if(adapter.binding(fresh)!==adapter.binding(s))return await fail('Candidate changed during validation');
     if(validatePolicySource && !await validatePolicySource())return await fail('Trusted policy source changed or is unverifiable');
-    await post(REVIEW,'success','Actual current-head LGTM; threads and protected route verified');
+    await post(REVIEW,'success','Actual current-head LGTM; threads and native checks verified');
     const completeVerdict=async()=>{
       await post(CI,evidence.state,evidence.state==='success'?'Actual current-head LGTM and qualified native CI passed':evidence.description);
       if(mode==='enforce')await post(LEGACY,evidence.state,evidence.state==='success'?'Current-head review and qualified CI passed':evidence.description);

@@ -2,6 +2,11 @@
 # branch code, fetches authoritative API data, and ignores outputs/artifacts here.
 name: Review activity
 on:
+  # Fast CI and Validate handoff already notify on candidate changes.
+  # Relay metadata changes without giving the PR a checkout or credentials.
+  pull_request:
+    branches: [main]
+    types: [edited, labeled, unlabeled, closed]
   pull_request_review:
     types: [submitted, edited, dismissed]
   pull_request_review_comment:
@@ -15,4 +20,4 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 1
     steps:
-      - run: echo 'Review activity recorded; trusted enforcement will re-read GitHub.'
+      - run: echo 'PR activity recorded; trusted enforcement will re-read GitHub.'

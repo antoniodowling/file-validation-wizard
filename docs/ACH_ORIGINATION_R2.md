@@ -1,6 +1,6 @@
 # ACH origination R2 candidate
 
-R2 is the sole active NACHA Origination profile and directly owns all 52 checks. It retains ruleset revision `nacha-origination-public-2026-r2.2` and the existing validation and export behavior. See the [current coverage](coverage/report-schema-4.0.0.json), [retired schema-4 evidence](coverage/nacha-retired-report-schema-4.0.0.json), and [developer transfer instructions](NACHA_R2_HANDOFF.md).
+R2 is the sole active NACHA Origination profile and directly owns all 52 checks. Ruleset revision `nacha-origination-public-2026-r2.3` permits `0000000` as the first batch number. Batch numbers must be seven digits and strictly ascending, with gaps allowed and matching batch header and control values. See the [active coverage](coverage/active-profiles.json), [historical schema-4 coverage](coverage/report-schema-4.0.0.json), [retired schema-4 evidence](coverage/nacha-retired-report-schema-4.0.0.json), and [developer transfer instructions](NACHA_R2_HANDOFF.md).
 
 ## Original R2 release
 
