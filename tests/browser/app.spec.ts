@@ -155,7 +155,27 @@ test("opens the retained NACHA R2 profile and removes unsupported catalog format
   await expect(page.getByText("Supports CCD, PPD, CTX, WEB, and TEL batches, including mixed files.", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("#upload-title")).toHaveText("Upload your ACH file");
-  await expect(page.locator("#file-input")).toHaveAttribute("accept", ".ach,.txt");
+  await expect(page.locator("#file-input")).toHaveAttribute("accept", ".ach,.nacha,.txt");
+});
+
+test("uploads .nacha under R2 with the same result as .ach", async ({ page }) => {
+  await page.goto("/");
+  await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#file-input")).toHaveAttribute("accept", ".ach,.nacha,.txt");
+  await expect(page.locator("#accepted-extensions")).toContainText(".nacha");
+
+  const fixture = readFileSync(demoFile("ach-candidates/origination-healthcare-pass.ach"));
+  for (const extension of [".nacha", ".ach"]) {
+    await page.locator("#file-input").setInputFiles({
+      name: "synthetic-origination" + extension, mimeType: "text/plain", buffer: fixture,
+    });
+    await page.getByRole("button", { name: "Validate file" }).click();
+    await expect(page.locator("#results-title")).toHaveText("PASS");
+    await expect(page.locator("#error-count")).toHaveText("0");
+    await expect(page.locator("#warning-count")).toHaveText("0");
+    if (extension === ".nacha") await page.locator('[data-open-step="2"].button').click();
+  }
 });
 
 test("validates mixed NACHA files, warnings and errors with exact source navigation and CSV", async ({ page }) => {
@@ -211,14 +231,14 @@ test("enforces extensions dynamically and preserves a valid file after an invali
   await page.goto("/");
   await chooseFormat(page, "NACHA", /NACHA.*ACH Payment Instructions/i, "origination-expanded-public-2026-r2");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Accepted file types: .ach, .txt")).toBeVisible();
+  await expect(page.getByText("Accepted file types: .ach, .nacha, .txt")).toBeVisible();
 
   await page.locator("#file-input").setInputFiles({
     name: "wrong.xml",
     mimeType: "application/xml",
     buffer: Buffer.from("<Document/>")
   });
-  await expect(page.getByRole("alert")).toContainText("Choose .ach, .txt");
+  await expect(page.getByRole("alert")).toContainText("Choose .ach, .nacha, .txt");
   await expect(page.locator("#selected-file")).toBeHidden();
 
   await page.locator("#file-input").setInputFiles({

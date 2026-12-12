@@ -110,7 +110,7 @@ export const ORIGINATION_R2_PACK: FormatPack = Object.freeze({
   label: "NACHA / ACH — expanded entries and declared healthcare (2026 r2 candidate)",
   version: "origination-expanded-public-2026-r2",
   parserKind: "NACHA_FIXED",
-  extensions: Object.freeze([".ach", ".txt"]),
+  extensions: Object.freeze([".ach", ".nacha", ".txt"]),
   guideUrl: NACHA_GUIDE_URL,
   enabled: true,
   mode: "CANDIDATE",
