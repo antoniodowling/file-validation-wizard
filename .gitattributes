@@ -1,2 +1,4 @@
 # Preserve byte-for-byte upstream conformance fixtures, including intentional whitespace.
 tests/fixtures/w3c/*.xml -text -whitespace
+# NACHA records include required right padding to column 94.
+tests/fixtures/nacha-r2-purchase-substring-repro.ach whitespace=-blank-at-eol
