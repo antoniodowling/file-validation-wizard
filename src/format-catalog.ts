@@ -1,7 +1,7 @@
 import type { FormatCatalogEntry, FormatVersionOption } from "./types";
 
 const XML_EXTENSIONS = Object.freeze([".xml"]);
-const ACH_EXTENSIONS = Object.freeze([".ach", ".txt"]);
+const ACH_EXTENSIONS = Object.freeze([".ach", ".nacha", ".txt"]);
 
 const entry = (
   id: string,
