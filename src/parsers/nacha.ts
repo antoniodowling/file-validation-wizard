@@ -242,7 +242,7 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
       }
       else incomplete("sec-transaction", "At least one entry lacks a known SEC, service class or transaction type for this check.");
       if (payroll || purchase) {
-        if (entryType && secKnown) check("description-sec", payroll ? sec === "PPD" && entryType.direction === "credit" : ["WEB", "TEL"].includes(sec) && entryType.direction === "debit", "Declared descriptor SEC and direction", "Declared PAYROLL is a PPD credit; declared PURCHASE is a WEB or permitted TEL debit. Purpose and TEL standing authorization cannot be established from this file.", row, 2, 3);
+        if (entryType && secKnown) check("description-sec", payroll ? sec === "PPD" && (entryType.direction === "credit" || (service === "200" && entryType.direction === "debit")) : ["WEB", "TEL"].includes(sec) && entryType.direction === "debit", "Declared descriptor SEC and direction", "Declared PAYROLL uses PPD; service class 200 permits both credits and debits. Declared PURCHASE is a WEB or permitted TEL debit. Actual purpose, debit authorization, offset status and TEL standing authorization cannot be established from this file.", row, 2, 3);
         else incomplete("description-sec");
       }
       if (reversal || code === "55") {

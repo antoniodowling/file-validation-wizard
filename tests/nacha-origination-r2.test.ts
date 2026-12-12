@@ -84,3 +84,54 @@ it("preserves healthcare occurrences while marking unknown prerequisites incompl
     expect(output.notApplicable).not.toContain(`nacha.${id}`);
   }
 });
+
+describe("PAYROLL descriptor service-class direction (#68)", () => {
+  it.each([
+    { sec: "PPD", service: "200", codes: ["22", "27"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "200", codes: ["27", "22"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "200", codes: ["27"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "200", codes: ["22"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "200", codes: ["37"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "220", codes: ["22"], descriptor: "PASS", direction: "PASS" },
+    { sec: "PPD", service: "220", codes: ["27"], descriptor: "ERROR", direction: "ERROR" },
+    { sec: "PPD", service: "225", codes: ["27"], descriptor: "ERROR", direction: "PASS" },
+    { sec: "PPD", service: "225", codes: ["22"], descriptor: "PASS", direction: "ERROR" },
+    { sec: "CCD", service: "200", codes: ["27", "22"], descriptor: "ERROR", direction: "PASS" },
+    { sec: "WEB", service: "200", codes: ["27"], descriptor: "ERROR", direction: "PASS" },
+  ])("checks $sec/$service with $codes independently", ({ sec, service, codes, descriptor, direction }) => {
+    const rows = buildNacha([{ sec, service, codes }]);
+    rows[1] = field(rows[1]!, 54, 63, "PAYROLL   ");
+    const output = parseNacha(rows.join("\n"), pack);
+    const declared = output.results.find(result => result.ruleId === "nacha.description-sec");
+    expect(declared?.outcome).toBe(descriptor);
+    expect(output.results.find(result => result.ruleId === "nacha.sec-transaction")?.outcome).toBe(direction);
+    if (descriptor === "ERROR") {
+      expect(declared?.message).toContain("Declared PAYROLL uses PPD; service class 200 permits both credits and debits.");
+      expect(declared?.locator).toBe("Record 3 / Columns 2-3");
+    }
+    if (descriptor === "PASS" && direction === "PASS") {
+      expect(output.results.filter(result => result.outcome !== "PASS")).toEqual([]);
+    }
+  });
+
+  it("does not change PURCHASE validation in service class 200", () => {
+    for (const [sec, code, expected] of [
+      ["WEB", "27", "PASS"], ["TEL", "27", "PASS"],
+      ["WEB", "22", "ERROR"], ["PPD", "27", "ERROR"],
+    ]) {
+      const rows = buildNacha([{ sec, service: "200", codes: [code!] }]);
+      rows[1] = field(rows[1]!, 54, 63, "PURCHASE  ");
+      expect(state(rows.join("\n"), "description-sec")).toBe(expected);
+    }
+  });
+
+  it("does not turn an unknown PAYROLL transaction type into a descriptor PASS", () => {
+    const rows = buildNacha([{ sec: "PPD", service: "200", codes: ["22"] }]);
+    rows[1] = field(rows[1]!, 54, 63, "PAYROLL   ");
+    rows[2] = field(rows[2]!, 2, 3, "99");
+    const output = parseNacha(rows.join("\n"), pack);
+    expect(output.results.find(result => result.ruleId === "nacha.transaction-code")?.outcome).toBe("ERROR");
+    expect(output.results.some(result => result.ruleId === "nacha.description-sec")).toBe(false);
+    expect(output.incompleteChecks?.some(check => check.ruleId === "nacha.description-sec")).toBe(true);
+  });
+});
