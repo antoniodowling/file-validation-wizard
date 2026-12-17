@@ -39,8 +39,9 @@ describe("retirement invariants (#65)", () => {
       ...baseline,
       coverage: baseline!.coverage.map(rule => rule.id === "nacha.settlement-date" ? {
         ...rule,
-        description: "Settlement date may be blank or 000 (unpopulated), or Julian 001–366. Invalid syntax/range is ERROR; a valid populated operator field generates WARNING.",
-        applicability: "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each batch header; blank and 000 are unpopulated, Julian values require operator-field caution.",
+        severity: "WARNING",
+        description: "The optional Settlement Date accepts three spaces, 000, or Julian days 001–366. Other values generate a warning. Huntington uses the Effective Entry Date for processing.",
+        applicability: "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each batch header, columns 76–78.",
       } : rule),
     });
     expect(snapshot.coverage).toHaveLength(52);

@@ -18,9 +18,8 @@ it("records prerequisites, conditional applicability and actual warning/error se
   expect(rules.get("nacha.web-credit-originator")?.applicability).toContain("WEB debits are not applicable");
   expect(rules.get("nacha.effective-weekend")?.severity).toBe("WARNING");
   expect(rules.get("nacha.effective-weekend")?.prerequisite).toContain("valid date");
-  expect(rules.get("nacha.settlement-date")?.severity).toBe("ERROR");
-  expect(rules.get("nacha.settlement-date")?.description).toContain("Invalid syntax/range is ERROR");
-  expect(rules.get("nacha.settlement-date")?.description).toContain("populated operator field generates WARNING");
+  expect(rules.get("nacha.settlement-date")?.severity).toBe("WARNING");
+  expect(rules.get("nacha.settlement-date")?.description).toContain("Huntington uses the Effective Entry Date");
   expect(rules.get("nacha.batch-debit")?.prerequisite).toContain("amounts numeric and transaction directions supported");
   expect(rules.get("nacha.file-credit")?.applicability).toContain("otherwise not evaluated");
 });

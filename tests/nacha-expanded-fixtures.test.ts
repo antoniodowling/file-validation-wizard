@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { ORIGINATION_R2_PACK as pack } from "../src/format-packs";
 import { locateFindings } from "../src/finding-locations";
 import { validateSource } from "../src/validation";
+import { settlementExpectation } from "./settlement-fixtures";
 interface Fixture { file: string; description: string; expectedStatus: "PASS" | "PASS_WITH_WARNINGS" | "FAIL"; expectedRuleIds: string[]; sha256: string; bytes: number }
 const directory = resolve(process.cwd(), "demo-files/nacha-expanded");
 const manifest = JSON.parse(readFileSync(resolve(directory, "manifest.json"), "utf8")) as { synthetic: boolean; fixtures: Fixture[] };
@@ -17,9 +18,10 @@ describe("expanded NACHA fixture kit under R2", () => {
     expect(Buffer.byteLength(source)).toBe(fixture.bytes);
     expect(createHash("sha256").update(source).digest("hex")).toBe(fixture.sha256);
     const run = validateSource(fixture.file, source, pack);
-    expect(run.overallStatus).toBe(fixture.expectedStatus);
+    const expected = settlementExpectation(fixture.file) ?? fixture;
+    expect(run.overallStatus).toBe(expected.expectedStatus);
     const failures = run.results.filter(result => result.outcome !== "PASS");
-    for (const id of fixture.expectedRuleIds) expect(failures.map(result => result.ruleId)).toContain(id);
+    for (const id of expected.expectedRuleIds) expect(failures.map(result => result.ruleId)).toContain(id);
     const locations = locateFindings(source, pack, run);
     for (const result of failures) {
       const location = locations.find(entry => entry.ordinal === result.ordinal)?.location;

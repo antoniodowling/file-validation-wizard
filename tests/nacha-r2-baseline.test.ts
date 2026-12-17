@@ -38,7 +38,7 @@ it("preserves the R2 JSON and CSV reports for the retained synthetic fixture kit
 
   // Retained fixture verdicts and current R2 report digests.
   // Normalize the source-dependent build revision. All other export bytes are pinned.
-  expect(Object.fromEntries(statuses)).toEqual({ PASS: 106, FAIL: 124, PASS_WITH_WARNINGS: 4, UNSUPPORTED: 3 });
-  expect(json.digest("hex"), "JSON report bytes").toBe("94313c2b60e6e62d30cce5703fe45abfe10e1ac1ed98b3b1e65b4941a5936e68");
-  expect(csv.digest("hex"), "CSV report bytes").toBe("c35c172a3920f40c233d77d028b21d4e31bd527a2c34fc2d57596162ee79389a");
+  expect(Object.fromEntries(statuses)).toEqual({ PASS: 108, FAIL: 122, PASS_WITH_WARNINGS: 4, UNSUPPORTED: 3 });
+  expect(json.digest("hex"), "JSON report bytes").toBe("ef4ac013591378b7ba0c5a11b0f4c49a25fe8c0987247c52339ce352df672d72");
+  expect(csv.digest("hex"), "CSV report bytes").toBe("6efe8c3fcf8a7e57fef5a45df43584d9fcdb1633d4e32f0eb5ff76743f789d75");
 });
