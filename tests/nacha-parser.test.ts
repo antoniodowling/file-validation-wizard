@@ -151,3 +151,18 @@ describe("NACHA R2 origination parser", () => {
     expect(parse(source).results.every((r) => NACHA_ORIGINATION_R2_RULE_IDS.includes(r.ruleId))).toBe(true);
   });
 });
+
+describe("entry amount guidance", () => {
+  it.each([["22", 0n, "a positive"], ["23", 1n, "exactly zero"], ["24", 1n, "exactly zero"]] as const)(
+    "explains the amount for code %s", (code, amount, requirement) => {
+      const rows = buildNacha([{ codes: [code], amounts: [amount], service: "220", addenda: [1] }]);
+      const finding = errors(rows).find(r => r.ruleId === "nacha.entry-amount");
+      expect(finding?.message).toContain(`Transaction code ${code} requires ${requirement}`);
+      expect(finding?.locator).toBe("Record 3 / Columns 30-39");
+    });
+  it("keeps the first failing code and counts subsequent violations", () => {
+    const rows = buildNacha([{ codes: ["22", "32"], amounts: [0n, 0n] }]);
+    const finding = errors(rows).find(r => r.ruleId === "nacha.entry-amount");
+    expect(finding?.message).toMatch(/Transaction code 22 .*2 violations/);
+  });
+});
