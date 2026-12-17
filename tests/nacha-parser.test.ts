@@ -155,14 +155,21 @@ describe("NACHA R2 origination parser", () => {
 describe("entry amount guidance", () => {
   it.each([["22", 0n, "a positive"], ["23", 1n, "exactly zero"], ["24", 1n, "exactly zero"]] as const)(
     "explains the amount for code %s", (code, amount, requirement) => {
-      const rows = buildNacha([{ codes: [code], amounts: [amount], service: "220", addenda: [1] }]);
-      const finding = errors(rows).find(r => r.ruleId === "nacha.entry-amount");
-      expect(finding?.message).toContain(`Transaction code ${code} requires ${requirement}`);
-      expect(finding?.locator).toBe("Record 3 / Columns 30-39");
+      // Start with a credit so the batch and file totals stay on the credit side.
+      const rows = buildNacha([{ codes: ["22"], amounts: [amount], addenda: [1] }]);
+      const findings = errors(bad(rows, 2, 2, 3, code));
+      expect(findings).toMatchObject([{
+        ruleId: "nacha.entry-amount",
+        message: expect.stringContaining(`Transaction code ${code} requires ${requirement}`),
+        locator: "Record 3 / Columns 30-39",
+      }]);
     });
-  it("keeps the first failing code and counts subsequent violations", () => {
-    const rows = buildNacha([{ codes: ["22", "32"], amounts: [0n, 0n] }]);
-    const finding = errors(rows).find(r => r.ruleId === "nacha.entry-amount");
-    expect(finding?.message).toMatch(/Transaction code 22 .*2 violations/);
+  it("uses the failing entry's code and location even after a valid payment", () => {
+    const rows = buildNacha([{ codes: ["22", "32"], amounts: [1n, 0n] }]);
+    expect(errors(rows)).toMatchObject([{
+      ruleId: "nacha.entry-amount",
+      message: expect.stringContaining("Transaction code 32 requires a positive amount"),
+      locator: "Record 4 / Columns 30-39",
+    }]);
   });
 });
