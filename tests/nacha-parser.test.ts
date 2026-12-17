@@ -151,3 +151,16 @@ describe("NACHA R2 origination parser", () => {
     expect(parse(source).results.every((r) => NACHA_ORIGINATION_R2_RULE_IDS.includes(r.ruleId))).toBe(true);
   });
 });
+
+it("checks the declared block count independently of missing padding", () => {
+  const rows = buildNacha([{ codes: Array(11).fill("22"), addenda: Array(11).fill(1) }]);
+  expect(rows[25]?.slice(7, 13)).toBe("000003");
+  expect(errors(rows)).toEqual([]);
+  const unpadded = rows.slice(0, 26);
+  expect(errors(unpadded)).toMatchObject([{ ruleId: "nacha.blocking", message: expect.stringContaining("Add 4 padding records") }]);
+  expect(errors(rows.slice(0, 29))).toMatchObject([{ ruleId: "nacha.blocking", message: expect.stringContaining("Add 1 padding record to") }]);
+  expect(errors(bad(unpadded, 25, 8, 13, "000002"))).toMatchObject([
+    { ruleId: "nacha.blocking" },
+    { ruleId: "nacha.file-blocks", locator: "Record 26 / Columns 8-13" },
+  ]);
+});

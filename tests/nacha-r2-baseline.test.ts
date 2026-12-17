@@ -36,9 +36,9 @@ it("preserves the R2 JSON and CSV reports for the retained synthetic fixture kit
   // Descriptor SEC errors are covered by the focused R2 parser tests.
   expect(NACHA_ORIGINATION_R2_RULE_IDS.filter(id => !negativeFindings.has(id))).toEqual(["nacha.description-sec"]);
 
-  // Recorded at 181dd49a67b564f6b8a3468f519370b65ab5892b with the real R2 pack.
+  // Retained fixture verdicts and current R2 report digests.
   // Normalize the source-dependent build revision. All other export bytes are pinned.
   expect(Object.fromEntries(statuses)).toEqual({ PASS: 106, FAIL: 124, PASS_WITH_WARNINGS: 4, UNSUPPORTED: 3 });
-  expect(json.digest("hex"), "JSON report bytes").toBe("32b67b579ddee87db416a550d2b6ba490defcb2b93beaac8067a21178f7b32ec");
-  expect(csv.digest("hex"), "CSV report bytes").toBe("f30a2bb5da64455e6c3f06fc3d85cac0e21d293ea04c99d86a8acf6ac8524d86");
+  expect(json.digest("hex"), "JSON report bytes").toBe("1036271c48ae4e87e2adbb94a641ddd3cceb3e60cf6ea27a06c2a24e4d4b649c");
+  expect(csv.digest("hex"), "CSV report bytes").toBe("92a328d331ab121dcd96fb9d9cef65e3363c82ecde64c051c81f151de30a616b");
 });

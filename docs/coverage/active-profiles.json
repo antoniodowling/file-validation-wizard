@@ -507,7 +507,7 @@
       },
       {
         "id": "nacha.file-blocks",
-        "description": "File numeric block count equals total records divided by ten, with complete ten-record blocking required.",
+        "description": "File numeric block count equals total records divided by ten, rounded up. Padding is checked separately.",
         "ruleClass": "nacha-structure",
         "severity": "ERROR",
         "applicability": "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). File control, including padding records.",

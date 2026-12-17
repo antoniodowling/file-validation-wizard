@@ -31,10 +31,17 @@ describe("retirement invariants (#65)", () => {
     }
   });
 
-  it("keeps R2 coverage/provenance identical to the published 52-check baseline", () => {
+  it("preserves published R2 provenance except for the revised file-blocks guidance", () => {
     const { buildRevision, ...snapshot } = provenanceFor(ORIGINATION_R2_PACK);
     const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id);
-    expect(snapshot).toEqual(baseline);
+    expect(snapshot).toEqual(active[1]);
+    expect(snapshot).toEqual({
+      ...baseline,
+      coverage: baseline!.coverage.map(rule => rule.id === "nacha.file-blocks" ? {
+        ...rule,
+        description: "File numeric block count equals total records divided by ten, rounded up. Padding is checked separately.",
+      } : rule),
+    });
     expect(snapshot.coverage).toHaveLength(52);
     expect(snapshot.coverage.map(rule => rule.id)).toEqual(active[1]!.coverage.map(rule => rule.id));
   });

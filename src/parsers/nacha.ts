@@ -106,7 +106,9 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     check("record-order", ok, "Record sequence", "Records must follow file header, batch header, entries with adjacent addenda, batch control, file control, and all-9 padding.", row, 1, 1);
   }
   check("record-order", !pending && !!control && batches.length > 0, "Record sequence", "The file requires one or more complete nonempty batches and a closing file control.", rows.at(-1), 1, 1);
-  check("blocking", rows.length % 10 === 0, "Blocking factor", "Pad the file with all-9 records to a multiple of ten records.");
+  const missing = (10 - rows.length % 10) % 10;
+  check("blocking", missing === 0, "Blocking factor",
+    `Add ${missing} padding ${missing === 1 ? "record" : "records"} to complete the last block. Each padding record must contain 94 nines.`);
   if (checks.get("record-order")?.outcome === "ERROR") return finish(false);
   const header = rows[0]!;
   const required = (row: RecordRow, from: number, to: number, id: Id, field: string): void =>
@@ -286,8 +288,8 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
   }
   const fc = control!;
   reserved(fc, 56, 94);
-  for (const [id, from, to, expected] of [["file-batches", 2, 7, BigInt(batches.length)], ["file-blocks", 8, 13, BigInt(Math.floor(rows.length / 10))], ["file-count", 14, 21, file.count], ["file-hash", 22, 31, file.hash], ["file-debit", 32, 43, file.debit], ["file-credit", 44, 55, file.credit]] as const)
-    if ((fileAmountsKnown || (id !== "file-debit" && id !== "file-credit")) && (fileHashKnown || id !== "file-hash")) check(id, number(slice(fc, from, to)) === expected && (id !== "file-blocks" || rows.length % 10 === 0), "File control total", "File control numeric count, block count, routing hash, or integer-cent total must equal the complete file records.", fc, from, to);
+  for (const [id, from, to, expected] of [["file-batches", 2, 7, BigInt(batches.length)], ["file-blocks", 8, 13, BigInt(Math.ceil(rows.length / 10))], ["file-count", 14, 21, file.count], ["file-hash", 22, 31, file.hash], ["file-debit", 32, 43, file.debit], ["file-credit", 44, 55, file.credit]] as const)
+    if ((fileAmountsKnown || (id !== "file-debit" && id !== "file-credit")) && (fileHashKnown || id !== "file-hash")) check(id, number(slice(fc, from, to)) === expected, "File control total", "File control numeric count, block count, routing hash, or integer-cent total must equal the complete file records.", fc, from, to);
   if (!fileAmountsKnown) for (const id of ["file-debit", "file-credit"] as const) incomplete(id, "File reconciliation requires interpretable amounts and directions in every entry.");
   if (!fileHashKnown) incomplete("file-hash", "File hash reconciliation requires interpretable routing prefixes in every entry.");
   return finish(true);
