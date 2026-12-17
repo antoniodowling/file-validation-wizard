@@ -31,10 +31,18 @@ describe("retirement invariants (#65)", () => {
     }
   });
 
-  it("keeps R2 coverage/provenance identical to the published 52-check baseline", () => {
+  it("preserves published R2 provenance except for the revised settlement-date guidance", () => {
     const { buildRevision, ...snapshot } = provenanceFor(ORIGINATION_R2_PACK);
     const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id);
-    expect(snapshot).toEqual(baseline);
+    expect(snapshot).toEqual(active[1]);
+    expect(snapshot).toEqual({
+      ...baseline,
+      coverage: baseline!.coverage.map(rule => rule.id === "nacha.settlement-date" ? {
+        ...rule,
+        description: "Settlement date may be blank or 000 (unpopulated), or Julian 001–366. Invalid syntax/range is ERROR; a valid populated operator field generates WARNING.",
+        applicability: "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each batch header; blank and 000 are unpopulated, Julian values require operator-field caution.",
+      } : rule),
+    });
     expect(snapshot.coverage).toHaveLength(52);
     expect(snapshot.coverage.map(rule => rule.id)).toEqual(active[1]!.coverage.map(rule => rule.id));
   });

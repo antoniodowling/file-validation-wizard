@@ -65,8 +65,15 @@ describe("NACHA R2 origination parser", () => {
     for (const value of [" 000000000", " 021000020", "X021000021"]) fails(bad(buildNacha(), 0, 4, 13, value), "file-header");
     expect(errors(bad(buildNacha(), 0, 14, 23, "COMPANY123"))).toEqual([]);
   });
+  it("distinguishes an unpopulated settlement date from a populated Julian day", () => {
+    const rows = buildNacha([{ sec: "PPD" }]);
+    for (const value of ["   ", "000", "001", "366"]) {
+      const result = parse(bad(rows, 1, 76, 78, value)).results.find(r => r.ruleId === "nacha.settlement-date");
+      expect(result?.outcome, value).toBe(value === "   " || value === "000" ? "PASS" : "WARNING");
+    }
+  });
   it("rejects invalid Julian settlement dates and upgrades an earlier warning", () => {
-    for (const value of ["ABC", "000", "999"]) fails(bad(buildNacha(), 1, 76, 78, value), "settlement-date");
+    for (const value of ["ABC", "0 0", "367", "999"]) fails(bad(buildNacha(), 1, 76, 78, value), "settlement-date");
     let rows = bad(buildNacha([{}, {}]), 1, 76, 78, "287"); rows = bad(rows, 4, 76, 78, "ABC");
     const finding = parse(rows).results.find((r) => r.ruleId === "nacha.settlement-date");
     expect(finding?.outcome).toBe("ERROR"); expect(finding?.locator).toBe("Record 5 / Columns 76-78");

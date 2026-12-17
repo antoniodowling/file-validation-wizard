@@ -162,9 +162,10 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
     if (!effective) incomplete("effective-weekend", "At least one batch has an invalid effective date, so its weekend check was not evaluated.");
     const settlement = slice(bh, 76, 78);
     const julian = number(settlement);
-    const settlementValid = settlement === "   " || (julian !== null && julian >= 1n && julian <= 366n);
-    check("settlement-date", settlementValid, "Settlement date", "Settlement date must be blank or a numeric Julian day from 001 through 366.", bh, 76, 78);
-    if (settlementValid && settlement !== "   ") check("settlement-date", false, "Settlement date", "Settlement date is inserted by the ACH operator. Confirm why it is already populated in an origination file.", bh, 76, 78, true);
+    const unpopulated = settlement === "   " || settlement === "000";
+    const settlementValid = unpopulated || (julian !== null && julian >= 1n && julian <= 366n);
+    check("settlement-date", settlementValid, "Settlement date", "Settlement date must be blank, 000, or a numeric Julian day from 001 through 366.", bh, 76, 78);
+    if (settlementValid && !unpopulated) check("settlement-date", false, "Settlement date", "Settlement date is inserted by the ACH operator. Confirm why it is already populated in an origination file.", bh, 76, 78, true);
     check("originator-status", slice(bh, 79, 79) === "1", "Originator status", "Ordinary origination requires originator status code 1.", bh, 79, 79);
     const odfi = slice(bh, 80, 87);
     check("odfi", routingPrefix(odfi), "Originating DFI identification", "Originating DFI identification must contain eight routing digits with a valid nonzero routing prefix.", bh, 80, 87);
