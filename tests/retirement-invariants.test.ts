@@ -31,11 +31,10 @@ describe("retirement invariants (#65)", () => {
     }
   });
 
-  it("preserves the published R2 baseline and matches active coverage", () => {
+  it("keeps R2 coverage/provenance identical to the published 52-check baseline", () => {
     const { buildRevision, ...snapshot } = provenanceFor(ORIGINATION_R2_PACK);
     const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id);
-    expect(baseline?.coverage).toHaveLength(52);
-    expect(snapshot).toEqual(active[1]);
+    expect(snapshot).toEqual(baseline);
     expect(snapshot.coverage).toHaveLength(52);
     expect(snapshot.coverage.map(rule => rule.id)).toEqual(active[1]!.coverage.map(rule => rule.id));
   });

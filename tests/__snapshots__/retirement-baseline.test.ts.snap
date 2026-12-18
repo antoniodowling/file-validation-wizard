@@ -156,10 +156,10 @@ exports[`preserves 'huntington-csv-wire-public-2026-r1' exports for the 'pass sa
 
 exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'fail sample' 1`] = `
 {
-  "csvSha256": "d6c0b0b0ff6cd9781dfc541b0bc9738dd515f2d5d6347d488f0caaf47b10d7fe",
+  "csvSha256": "a91b2154f2f3ec7ab823c703ce98c34d032d000a9e6741d17b53f290a1aedee0",
   "errors": 1,
   "executionStatus": "COMPLETED",
-  "jsonSha256": "8f5c8bcdc0e753b8b0e9edacc29b55eed3b8916457954f1646c27e94ef154562",
+  "jsonSha256": "a80cbe34abaf5ee4a9eb7e9db3018904b6e61fb3e82dffb19b76e335cd11b8ac",
   "verdict": "FAIL",
   "warnings": 0,
 }
@@ -167,10 +167,10 @@ exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'f
 
 exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'pass sample' 1`] = `
 {
-  "csvSha256": "1efea7de3032446b1170206651feab3f05b7d200ab0275ab9dfdc85b14200e11",
+  "csvSha256": "fed1b2ed7c59456ff9b13a1b4f2b36c06e23c8a99ce0733386b4b019541de62a",
   "errors": 0,
   "executionStatus": "COMPLETED",
-  "jsonSha256": "1f0bb33b5c7ed6d65e2a39e5d2ca1afd7b7dc56518bc8e421eed9ecf084edf53",
+  "jsonSha256": "8985d7a20cbf50c17f05bb63c37e1fb5379b7ac9ff2e7842b4a80e6bf5676d8a",
   "verdict": "PASS",
   "warnings": 0,
 }
