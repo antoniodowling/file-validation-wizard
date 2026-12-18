@@ -186,7 +186,7 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("File control."),
       ENVELOPES),
     rule("file-blocks",
-      "File numeric block count equals total records divided by ten, with complete ten-record blocking required.",
+      "File numeric block count equals total records divided by ten, rounded up. Padding is checked separately.",
       selected("File control, including padding records."),
       ENVELOPES),
     rule("file-count",
