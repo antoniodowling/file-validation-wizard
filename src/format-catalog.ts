@@ -25,7 +25,7 @@ const entry = (
 // public-source candidate profile, without claiming complete 2026 Rules approval.
 // Only currently supported customer-facing profiles belong here. Retired and deferred profiles are not selectable.
 export const FORMAT_CATALOG: readonly FormatCatalogEntry[] = Object.freeze([
-  entry("pain-001", "ISO 20022", "pain.001.001.03", "Customer Credit Transfer Initiation", [
+  entry("pain-001", "ISO 20022", "pain.001.001.03", "ACH ISO – Customer Credit Transfer Initiation", [
     "PAIN.001", "PAIN001.001.03", "Customer Credit Transfer Initiation", "ISO XML",
   ], [
     Object.freeze({ id: "pain.001.001.03", label: "pain.001.001.03", extensions: XML_EXTENSIONS, validationProfileId: "pain-001-03" }),
