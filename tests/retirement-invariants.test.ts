@@ -31,19 +31,10 @@ describe("retirement invariants (#65)", () => {
     }
   });
 
-  it("preserves published R2 provenance except for the revised settlement-date guidance", () => {
+  it("keeps R2 coverage/provenance identical to the published 52-check baseline", () => {
     const { buildRevision, ...snapshot } = provenanceFor(ORIGINATION_R2_PACK);
     const baseline = published.find(p => p.profileId === ORIGINATION_R2_PACK.id);
-    expect(snapshot).toEqual(active[1]);
-    expect(snapshot).toEqual({
-      ...baseline,
-      coverage: baseline!.coverage.map(rule => rule.id === "nacha.settlement-date" ? {
-        ...rule,
-        severity: "WARNING",
-        description: "The optional Settlement Date accepts three spaces, 000, or Julian days 001–366. Other values generate a warning. Huntington uses the Effective Entry Date for processing.",
-        applicability: "Selected profile nacha-origination-expanded-public-2026-r2 (origination-expanded-public-2026-r2). Each batch header, columns 76–78.",
-      } : rule),
-    });
+    expect(snapshot).toEqual(baseline);
     expect(snapshot.coverage).toHaveLength(52);
     expect(snapshot.coverage.map(rule => rule.id)).toEqual(active[1]!.coverage.map(rule => rule.id));
   });

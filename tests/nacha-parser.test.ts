@@ -57,35 +57,19 @@ describe("NACHA R2 origination parser", () => {
     fails(bad(buildNacha(), 1, 70, 75, "260231"), "effective-date");
     fails(bad(buildNacha(), 1, 5, 20, " ".repeat(16)), "batch-required");
   });
-  it("reports weekends as warnings", () => {
+  it("reports weekends and operator settlement dates as warnings", () => {
     expect(parse(bad(buildNacha(), 1, 70, 75, "261017")).results.find((r) => r.ruleId === "nacha.effective-weekend")?.outcome).toBe("WARNING");
+    expect(parse(bad(buildNacha(), 1, 76, 78, "287")).results.find((r) => r.ruleId === "nacha.settlement-date")?.outcome).toBe("WARNING");
   });
   it("validates destination routing while accepting assigned origin identifiers", () => {
     for (const value of [" 000000000", " 021000020", "X021000021"]) fails(bad(buildNacha(), 0, 4, 13, value), "file-header");
     expect(errors(bad(buildNacha(), 0, 14, 23, "COMPANY123"))).toEqual([]);
   });
-  it("accepts blank, zero-filled and populated Julian settlement dates without warnings", () => {
-    for (const value of ["   ", "000", "001", "287", "366"]) {
-      const rows = bad(buildNacha([{ sec: "PPD" }]), 1, 76, 78, value);
-      expect(parse(rows).results.find(r => r.ruleId === "nacha.settlement-date")?.outcome, value).toBe("PASS");
-    }
-  });
-  it("warns at the affected batch without rejecting malformed settlement dates", () => {
-    for (const value of ["ABC", "0 0", "367", "999"]) {
-      const rows = bad(buildNacha([{}, {}]), 4, 76, 78, value);
-      expect(parse(rows).results.filter(r => r.outcome !== "PASS")).toMatchObject([{
-        ruleId: "nacha.settlement-date", outcome: "WARNING", locator: "Record 5 / Columns 76-78",
-        message: expect.stringContaining("does not affect processing by Huntington"),
-      }]);
-    }
-  });
-  it("still requires a valid effective date and 94-character records", () => {
-    for (const value of ["      ", "261332"]) {
-      fails(bad(bad(buildNacha(), 1, 76, 78, "123"), 1, 70, 75, value), "effective-date");
-    }
-    const rows = buildNacha();
-    rows[1] = rows[1]!.slice(0, 75) + rows[1]!.slice(78);
-    fails(rows, "framing");
+  it("rejects invalid Julian settlement dates and upgrades an earlier warning", () => {
+    for (const value of ["ABC", "000", "999"]) fails(bad(buildNacha(), 1, 76, 78, value), "settlement-date");
+    let rows = bad(buildNacha([{}, {}]), 1, 76, 78, "287"); rows = bad(rows, 4, 76, 78, "ABC");
+    const finding = parse(rows).results.find((r) => r.ruleId === "nacha.settlement-date");
+    expect(finding?.outcome).toBe("ERROR"); expect(finding?.locator).toBe("Record 5 / Columns 76-78");
   });
   it("withholds amount controls when detail amounts or direction cannot be interpreted", () => {
     for (const rows of [bad(buildNacha(), 2, 30, 39, "NOTAMOUNT!"), bad(buildNacha(), 2, 2, 3, "99")]) {

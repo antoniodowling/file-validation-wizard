@@ -6,8 +6,6 @@ R2 is the sole active NACHA Origination profile and directly owns all 52 checks.
 
 Huntington uses the required Effective Entry Date (columns 70–75) for processing. The optional Settlement Date (columns 76–78) accepts three spaces, 000 or a Julian day from 001 through 366. Other values produce a warning only. The 94-character record requirement still applies.
 
-Both historical fixture kits retain their original names and manifests. Under R2, `settlement-date-warning.ach` (288) now passes and `settlement-date-invalid-fail.ach` (ABC) passes with a warning.
-
 ## Original R2 release
 
 Profile `nacha-origination-expanded-public-2026-r2`, identifiers profile `origination-expanded-public-2026-r2`, coverage revision `nacha-origination-public-2026-r2`. Source review 2026-10-14. This extends [r1](ACH_ORIGINATION_EXPANDED.md) with declared-descriptor checks; legacy and r1 behavior, coverage snapshots and fixture kits remain unchanged. Candidate only: no complete 2026 Rules qualification, business approval, hosted ReadMe or bank acceptance.

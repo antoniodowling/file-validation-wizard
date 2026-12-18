@@ -173,13 +173,6 @@ test("validates mixed NACHA files, warnings and errors with exact source navigat
   await page.locator("#export-csv").click();
   expect((await download).suggestedFilename()).toContain("nacha-origination-expanded-public-2026-r2");
   await page.locator('[data-open-step="2"].button').click();
-  await upload("settlement-date-warning.ach");
-  await expect(page.locator("#results-title")).toHaveText("PASS");
-  await page.locator('[data-open-step="2"].button').click();
-  await upload("settlement-date-invalid-fail.ach");
-  await expect(page.locator("#results-title")).toHaveText("PASS WITH WARNINGS");
-  await expect(page.locator("#finding-rows")).toContainText("Huntington uses the Effective Entry Date");
-  await page.locator('[data-open-step="2"].button').click();
   await upload("effective-weekend-warning.ach");
   await expect(page.locator("#results-title")).toHaveText("PASS WITH WARNINGS");
   await page.locator('[data-open-step="2"].button').click();
