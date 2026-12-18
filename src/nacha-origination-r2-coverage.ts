@@ -1,6 +1,6 @@
 import type { CoverageRule, FormatPack } from "./types";
 
-export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.2";
+export const NACHA_ORIGINATION_R2_REVISION = "nacha-origination-public-2026-r2.3";
 export const NACHA_ORIGINATION_R2_GUIDE = "Public sources and supplied 2026 Basic Rules excerpts reviewed 2026-10-14; CMS generic TRN terminators rechecked 2026-10-29; origination-expanded-public-2026-r2; full Rules qualification deferred";
 export const NACHA_ORIGINATION_R2_EXCLUSIONS = Object.freeze([
   "CANDIDATE public-source implementation only; no full 2026 Rules compliance, production approval, hosted ReadMe acceptance or bank acceptance.",
@@ -98,9 +98,9 @@ export function originationR2CoverageFor(pack: FormatPack): readonly CoverageRul
       selected("Each batch header."),
       ENVELOPES),
     rule("batch-number",
-      "Batch numbers are numeric, positive and ascending within the file; gaps are permitted.",
-      selected("Each batch header, compared with preceding batch numbers."),
-      ENVELOPES),
+      "Batch numbers must be numeric and strictly ascending within a file; gaps are permitted. No positive minimum or first-batch value is imposed.",
+      "Each batch header in R2, compared with preceding batch numbers. The first batch may be 0000000.",
+      ENVELOPES, { ...STRUCTURE_SOURCE, reference: "docs/ACH_ORIGINATION_EXPANDED.md; https://achdevguide.nacha.org/ach-file-details; https://achdevguide.nacha.org/ach-file-overview; https://developer.gs.com/docs/services/transaction-banking/ach-file/; Nacha ISO mapping guide 2023-08-09; source-reviewed candidate; https://achdevguide.nacha.org/ach-file-details (batch number assigned in ascending sequence); https://developer.huntington.com/enterprisepayments/docs/nacha (Record Type 5 Batch Number examples do not establish a minimum of 1)" }),
     rule("entry-required",
       "Receiving account and name are populated, using the CTX-specific name positions when applicable.",
       selected("Each entry detail record."),
