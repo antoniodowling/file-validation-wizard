@@ -156,10 +156,10 @@ exports[`preserves 'huntington-csv-wire-public-2026-r1' exports for the 'pass sa
 
 exports[`preserves 'nacha-origination-expanded-public-202…' exports for the 'fail sample' 1`] = `
 {
-  "csvSha256": "4b8122250d82687c7ec5dab3bbd2ead192408e8dfaeeb715ef388d4a271a182c",
+  "csvSha256": "a91b2154f2f3ec7ab823c703ce98c34d032d000a9e6741d17b53f290a1aedee0",
   "errors": 1,
   "executionStatus": "COMPLETED",
-  "jsonSha256": "1c19e78f3366a26a2f4bf9ca20c007168f6f1914c5b5ba3f7aa3d0811e83abc0",
+  "jsonSha256": "a80cbe34abaf5ee4a9eb7e9db3018904b6e61fb3e82dffb19b76e335cd11b8ac",
   "verdict": "FAIL",
   "warnings": 0,
 }

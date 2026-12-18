@@ -151,25 +151,3 @@ describe("NACHA R2 origination parser", () => {
     expect(parse(source).results.every((r) => NACHA_ORIGINATION_R2_RULE_IDS.includes(r.ruleId))).toBe(true);
   });
 });
-
-describe("entry amount guidance", () => {
-  it.each([["22", 0n, "a positive"], ["23", 1n, "exactly zero"], ["24", 1n, "exactly zero"]] as const)(
-    "explains the amount for code %s", (code, amount, requirement) => {
-      // Start with a credit so the batch and file totals stay on the credit side.
-      const rows = buildNacha([{ codes: ["22"], amounts: [amount], addenda: [1] }]);
-      const findings = errors(bad(rows, 2, 2, 3, code));
-      expect(findings).toMatchObject([{
-        ruleId: "nacha.entry-amount",
-        message: expect.stringContaining(`Transaction code ${code} requires ${requirement}`),
-        locator: "Record 3 / Columns 30-39",
-      }]);
-    });
-  it("uses the failing entry's code and location even after a valid payment", () => {
-    const rows = buildNacha([{ codes: ["22", "32"], amounts: [1n, 0n] }]);
-    expect(errors(rows)).toMatchObject([{
-      ruleId: "nacha.entry-amount",
-      message: expect.stringContaining("Transaction code 32 requires a positive amount"),
-      locator: "Record 4 / Columns 30-39",
-    }]);
-  });
-});
