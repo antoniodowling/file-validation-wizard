@@ -256,8 +256,12 @@ export function parseNacha(source: string, pack: FormatPack): ParserOutput {
       if (sec === "WEB" && credit) required(row, 40, 54, "web-credit-originator", "WEB credit originator name");
       padding(row, [[13, 29], [40, 54], [sec === "CTX" ? 59 : 55, sec === "CTX" ? 74 : 76], [77, 78]]);
       const amount = number(slice(row, 30, 39));
-      if (entryType) check("entry-amount", amount !== null && (entryType.kind !== "monetary" ? amount === 0n : amount > 0n), "Entry amount", "Monetary entries require positive integer cents; prenotes and remittance-only codes require exactly zero cents in the ten-digit amount field.", row, 30, 39);
-      else incomplete("entry-amount", "At least one entry has an unknown transaction type, so its type-specific amount requirement was not evaluated.");
+      if (entryType) {
+        const monetary = entryType.kind === "monetary";
+        const requirement = monetary ? "a positive amount in whole cents" : "exactly zero cents (0000000000)";
+        check("entry-amount", amount !== null && (monetary ? amount > 0n : amount === 0n), "Entry amount",
+          `Transaction code ${code} requires ${requirement}. Use ten digits in columns 30–39.`, row, 30, 39);
+      } else incomplete("entry-amount", "At least one entry has an unknown transaction type, so its type-specific amount requirement was not evaluated.");
       if (amount === null || (!credit && !debit)) batchAmountsKnown = false;
       if (amount !== null) { if (credit) bt.credit += amount; if (debit) bt.debit += amount; }
       const rdfi = slice(row, 4, 12);
