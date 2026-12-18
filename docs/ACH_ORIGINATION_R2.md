@@ -1,6 +1,10 @@
 # ACH origination R2 candidate
 
-R2 is the sole active NACHA Origination profile and directly owns all 52 checks. It retains ruleset revision `nacha-origination-public-2026-r2.2` and the existing validation and export behavior. See the [current coverage](coverage/report-schema-4.0.0.json), [retired schema-4 evidence](coverage/nacha-retired-report-schema-4.0.0.json), and [developer transfer instructions](NACHA_R2_HANDOFF.md).
+R2 is the sole active NACHA Origination profile and directly owns all 52 checks. It retains ruleset revision `nacha-origination-public-2026-r2.2`. See the [current coverage](coverage/active-profiles.json), [retired schema-4 evidence](coverage/nacha-retired-report-schema-4.0.0.json), and [developer transfer instructions](NACHA_R2_HANDOFF.md).
+
+## Settlement Date
+
+Huntington uses the required Effective Entry Date (columns 70–75) for processing. The optional Settlement Date (columns 76–78) accepts three spaces, 000 or a Julian day from 001 through 366. Other values produce a warning only. The 94-character record requirement still applies.
 
 ## Original R2 release
 
