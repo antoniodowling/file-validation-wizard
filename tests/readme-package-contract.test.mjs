@@ -32,3 +32,17 @@ test("generated ReadMe package provides independent wizard and explorer pages fr
   assert.match(installation, /custom-page-file-explorer\.html/u);
   assert.match(installation, /shared JavaScript and CSS/iu);
 });
+
+test("generated ReadMe package contains neither retired nor deferred profile registrations", async () => {
+  const [script, active, published] = await Promise.all([
+    read("readme-package/custom-javascript.js"),
+    read("docs/coverage/active-profiles.json").then(JSON.parse),
+    read("docs/coverage/report-schema-4.0.0.json").then(JSON.parse),
+  ]);
+  const activeIds = new Set(active.map(profile => profile.profileId));
+  for (const { profileId } of published) {
+    if (!activeIds.has(profileId)) {
+      assert.ok(!script.includes(profileId), `Inactive profile ${profileId} appears in the customer bundle`);
+    }
+  }
+});

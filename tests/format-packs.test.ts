@@ -11,7 +11,7 @@ import {
   assertFormatPackRegistry,
   enabledFormatPacks,
   formatPackReleaseErrors,
-} from "../src/format-packs";
+} from "../src/historical-format-packs";
 import { isoPack } from "./helpers";
 
 describe("format-pack release gates", () => {

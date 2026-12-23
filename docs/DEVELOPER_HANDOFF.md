@@ -22,7 +22,9 @@ Use Node.js 22.12 or newer and run `npm ci` from the repository root. `npm run d
 - `src/explorer-controller.ts`, `src/source-viewer.ts`, `src/explorer-budget.ts`, and `src/finding-navigation.ts`: dedicated-page explorer, read-only viewer, resource limits, and result synchronization. See [the explorer contract](FILE_EXPLORER.md).
 - `scripts/generate-stress-files.mjs`: reproducible synthetic upload stress kit; see [processing limits](PROCESSING_LIMITS.md).
 - `src/format-catalog.ts`: display catalog.
-- `src/format-packs.ts`, `src/validation.ts`, and `src/parsers/`: executable DEMO and CANDIDATE profiles, parsers, and validation rules.
+- `src/format-packs.ts`, `src/worker-request.ts`, and `src/coverage-report.ts`: the two active profiles and their explicit parser and coverage bindings. Both builds compile the same local worker.
+- `src/validation-engine.ts`: shared validation results, resource guards, and report assembly.
+- `src/historical-format-packs.ts`, `src/validation.ts`, and `src/coverage.ts`: offline fixture and coverage tools, including retained inactive parsers in `src/parsers/`. Do not import these offline entry points into the wizard or worker. Preserve the EDI parser and location support used by CTX remittance and historical reports.
 - `src/file-policy.ts`, `src/outcome.ts`, `src/pagination.ts`, and `src/csv.ts`: file handling, result classification, paging, and export.
 - `vite.readme.config.ts` and `scripts/finalize-readme-package.mjs`: self-contained bundle and scoped CSS generation.
 

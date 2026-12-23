@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import manifest from "../demo-files/mixed-findings/manifest.json";
-import { ALL_FORMAT_PACKS, findEnabledFormatPack } from "../src/format-packs";
+import { ALL_FORMAT_PACKS, findEnabledFormatPack } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 import { validateWorkerRequest } from "../src/worker-request";
 import { locateFindings } from "../src/finding-locations";

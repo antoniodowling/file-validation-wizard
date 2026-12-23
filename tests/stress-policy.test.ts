@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ALL_FORMAT_PACKS } from "../src/format-packs";
+import { ALL_FORMAT_PACKS } from "../src/historical-format-packs";
 import { MAX_FILE_BYTES } from "../src/types";
 import { ResourceLimitError } from "../src/resource-policy";
 import { validateSource } from "../src/validation";

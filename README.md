@@ -83,7 +83,7 @@ The [14-file stress kit](demo-files/hnb-validator-stress-files/README.md) covers
 
 ## Catalog and validation profiles
 
-The Wizard offers PAIN.001 V3 (`pain.001.001.03`) and NACHA Origination R2 (`origination-expanded-public-2026-r2`). ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests.
+The Wizard offers PAIN.001 V3 (`pain.001.001.03`) and NACHA Origination R2 (`origination-expanded-public-2026-r2`). ACH Returns, Huntington Control Total and CSV Wire are deferred. Their parsers, coverage, and fixtures remain available for internal regression tests through the offline entry points. The standalone and ReadMe builds contain only the two active profile bindings, with shared CTX and legacy report-location support.
 
 The ten retired profiles are PAIN.001 .09 and .13, PAIN.008 .02, .08 and .12, standalone EDI 820 004010, 005010 and 008030, File Received ACK, and BAI2. NACHA R2 retains its 52 checks and shared X12 remittance parsing. [R2 scope](docs/ACH_ORIGINATION_R2.md)
 

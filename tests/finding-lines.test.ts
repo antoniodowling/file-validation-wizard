@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { findingLines } from "../src/finding-lines";
 import { locateFindings } from "../src/finding-locations";
-import { ALL_FORMAT_PACKS } from "../src/format-packs";
+import { ALL_FORMAT_PACKS } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 import type { FindingLocationEntry, SourceTargetKind } from "../src/types";
 import { validPain001, validEdi820 } from "./helpers";

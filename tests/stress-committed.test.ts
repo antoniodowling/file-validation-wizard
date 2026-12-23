@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { ALL_FORMAT_PACKS } from '../src/format-packs';
+import { ALL_FORMAT_PACKS } from '../src/historical-format-packs';
 import { ResourceLimitError } from '../src/resource-policy';
 import { MAX_FILE_BYTES } from '../src/types';
 import { validateSource } from '../src/validation';

@@ -8,7 +8,7 @@ import mixed from "../demo-files/mixed-findings/manifest.json";
 import { NACHA_ORIGINATION_R2_RULE_IDS } from "../src/parsers/nacha";
 import { ORIGINATION_R2_PACK } from "../src/format-packs";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
-import { validateSource } from "../src/validation";
+import { validateWorkerRequest } from "../src/worker-request";
 
 it("preserves the R2 JSON and CSV reports for the retained synthetic fixture kits", () => {
   const fixtures = [
@@ -25,7 +25,11 @@ it("preserves the R2 JSON and CSV reports for the retained synthetic fixture kit
   const statuses = new Map<string, number>();
   for (const [directory, name] of fixtures) {
     const source = readFileSync(`demo-files/${directory}/${name}`, "utf8");
-    const run = validateSource(name, source, ORIGINATION_R2_PACK);
+    const response = validateWorkerRequest({ type: "validate", fileName: name, packId: ORIGINATION_R2_PACK.id,
+      bytes: new TextEncoder().encode(source).buffer });
+    expect(response.type, name).toBe("complete");
+    if (response.type !== "complete") throw new Error(`Unexpected worker failure for fixture ${name}`);
+    const run = response.run;
     statuses.set(run.overallStatus, (statuses.get(run.overallStatus) ?? 0) + 1);
     for (const result of run.results) if (result.outcome !== "PASS") negativeFindings.add(result.ruleId);
     const buildRevision = run.provenance!.buildRevision;
