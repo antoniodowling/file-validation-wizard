@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BAI2_PACK } from "../src/format-packs";
+import { BAI2_PACK } from "../src/historical-format-packs";
 import { BAI2_DETAIL_CODES, BAI2_SUMMARY_CODES } from "../src/bai2-codes";
 import { validateSource } from "../src/validation";
 import { validateWorkerRequest } from "../src/worker-request";

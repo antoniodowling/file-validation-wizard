@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { CSV_WIRE_PACK } from "../src/format-packs";
+import { CSV_WIRE_PACK } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 import { validateWorkerRequest } from "../src/worker-request";
 import { locateFindings } from "../src/finding-locations";

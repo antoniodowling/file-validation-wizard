@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ALL_FORMAT_PACKS } from "../src/format-packs";
+import { ALL_FORMAT_PACKS } from "../src/historical-format-packs";
 import { locateFindings } from "../src/finding-locations";
 import { sourceLineColumnAtOffset } from "../src/source-coordinates";
 import { validateSource } from "../src/validation";

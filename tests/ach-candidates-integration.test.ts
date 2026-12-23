@@ -5,7 +5,7 @@ import fixtures from "../demo-files/ach-candidates/manifest.json";
 
 import activeSnapshots from "./current-coverage";
 import publishedSnapshots from "../docs/coverage/report-schema-4.0.0.json";
-import { ACK_PACK, CONTROL_TOTAL_PACK, ORIGINATION_R2_PACK, RETURNS_PACK } from "../src/format-packs";
+import { ACK_PACK, CONTROL_TOTAL_PACK, ORIGINATION_R2_PACK, RETURNS_PACK } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 import { validateWorkerRequest } from "../src/worker-request";
 import { provenanceFor } from "../src/coverage";

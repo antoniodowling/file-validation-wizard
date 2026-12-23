@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
-import { ACK_PACK, BAI2_PACK, CSV_WIRE_PACK } from "../src/format-packs";
+import { ACK_PACK, BAI2_PACK, CSV_WIRE_PACK } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 import type { RunProvenance, ValidationRun } from "../src/types";
 

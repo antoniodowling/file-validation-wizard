@@ -6,7 +6,7 @@ import {
   ALL_FORMAT_PACKS, FORMAT_PACKS, RETIRED_FORMAT_PACKS,
   HIDDEN_FORMAT_PACKS, CSV_WIRE_PACK, ORIGINATION_R2_PACK,
   RETURNS_PACK, CONTROL_TOTAL_PACK, findEnabledFormatPack,
-} from "../src/format-packs";
+} from "../src/historical-format-packs";
 import { FORMAT_CATALOG } from "../src/format-catalog";
 import { provenanceFor } from "../src/coverage";
 import { validateSource } from "../src/validation";
@@ -48,6 +48,8 @@ describe("retirement invariants (#65)", () => {
     for (const [name, status, expectedRule] of scenarios) {
       const source = readFileSync(`demo-files/nacha-expanded/${name}`, "utf8");
       const run = validateSource(name, source, ORIGINATION_R2_PACK);
+      expect(validateWorkerRequest({ type: "validate", fileName: name, packId: ORIGINATION_R2_PACK.id,
+        bytes: new TextEncoder().encode(source).buffer }), name).toEqual({ type: "complete", run });
       expect(run.overallStatus, name).toBe(status);
       if (expectedRule) expect(run.results.some(r => r.ruleId === expectedRule && r.outcome === "ERROR"), name).toBe(true);
     }

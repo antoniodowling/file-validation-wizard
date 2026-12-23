@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ALL_FORMAT_PACKS, CSV_WIRE_PACK } from "../src/format-packs";
+import { ALL_FORMAT_PACKS, CSV_WIRE_PACK, FORMAT_PACKS } from "../src/historical-format-packs";
 import { syntheticSample } from "../src/samples";
 import { validateSource } from "../src/validation";
+import { validateWorkerRequest } from "../src/worker-request";
 import { validationRunToCsv, validationRunToJson } from "../src/csv";
 
 // This UTC day reproduces the accepted #65 export baseline byte for byte.
@@ -23,7 +24,15 @@ afterEach(() => {
 });
 
 it.each(cases)("preserves $profile exports for the $sample", ({ pack, fail }) => {
-  const run = validateSource("sample", syntheticSample(pack, fail), pack);
+  const source = syntheticSample(pack, fail);
+  const run = validateSource("sample", source, pack);
+  if (FORMAT_PACKS.includes(pack)) {
+    const response = validateWorkerRequest({
+      type: "validate", fileName: "sample", packId: pack.id,
+      bytes: new TextEncoder().encode(source).buffer,
+    });
+    expect(response).toEqual({ type: "complete", run });
+  }
   expect(run.provenance).toBeDefined();
   const normalized = {
     ...run,

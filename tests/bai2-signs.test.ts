@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { BAI2_PACK } from "../src/format-packs";
+import { BAI2_PACK } from "../src/historical-format-packs";
 import { validateSource } from "../src/validation";
 
 const run = (source: string) => validateSource("synthetic-signs.bai2", source, BAI2_PACK);
