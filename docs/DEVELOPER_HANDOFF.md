@@ -78,7 +78,7 @@ The separate [14-file stress kit](../demo-files/hnb-validator-stress-files/READM
 
 ## Automated checks
 
-`.nvmrc` selects Node 22.12.0, the minimum supported runtime, and `package.json` declares Node >=22.12.0. With nvm installed, run `nvm use` before `npm ci`. The GitHub Actions workflow uses `.nvmrc`, installs locked dependencies, runs core checks, checks generated drift, and runs Chromium, Firefox, and WebKit serially. Browser reports and axe attachments are retained for 14 days. Older PR #7 results are preserved in the historical section below; consult exact-head CI for future delivery.
+`.nvmrc` selects Node 22.24.0, the December security release, and `package.json` declares Node >=22.12.0. With nvm installed, run `nvm use` before `npm ci`. The GitHub Actions workflow uses `.nvmrc`, installs locked dependencies, runs core checks, checks generated drift, and runs Chromium, Firefox, and WebKit serially. Browser reports and axe attachments are retained for 14 days. Older PR #7 results are preserved in the historical section below; consult exact-head CI for future delivery.
 
 `npm run check:readme-drift` checks tracked and untracked files under `readme-package/` against the Git checkpoint. Run it **after regeneration**; it intentionally fails until changed generated artifacts are committed. It does not regenerate files itself.
 
